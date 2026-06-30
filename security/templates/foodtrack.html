@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+:root{
+    --bg: #070b14;
+    --border: rgba(255,255,255,0.08);
+    --primary: #38bdf8;
+    --secondary: #8b5cf6;
+    --muted: #94a3b8;
+    --glass: rgba(255,255,255,0.05);
+    --shadow: 0 20px 50px rgba(0,0,0,0.45);
+}
+
+body{
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top left, #8b5cf633, transparent 25%),
+        radial-gradient(circle at bottom right, #38bdf833, transparent 25%),
+        var(--bg);
+    color: #fff;
+    display: flex;
+    overflow-x: hidden;
+}
+
+.main{
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    padding: 30px;
+    min-width: 0;
+}
+
+.topbar{
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    border-radius: 30px;
+    padding: 30px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.topbar::before{
+    content:'';
+    position:absolute;
+    width:250px; height:250px;
+    background:rgba(255,255,255,0.05);
+    border-radius:50%;
+    top:-120px; right:-80px;
+}
+
+.topbar h2{ font-size:32px; font-weight:800; margin-bottom:8px; }
+.topbar span{
+    background: linear-gradient(135deg, var(--primary), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.topbar p{ color:var(--muted); font-size:15px; }
+
+.form-card{
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    border-radius: 28px;
+    padding: 28px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.form-card h3{ font-size:20px; font-weight:700; margin-bottom:20px; }
+
+.form-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group{ display:flex; flex-direction:column; gap:6px; }
+.form-group.full{ grid-column: 1/-1; }
+
+label{ font-size:13px; font-weight:600; color:var(--muted); }
+
+input, textarea{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    transition: 0.2s;
+    width: 100%;
+}
+
+input:focus, textarea:focus{
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(56,189,248,0.07);
+}
+
+input::placeholder, textarea::placeholder{ color:#475569; }
+textarea{ resize:vertical; min-height:72px; }
+
+.form-actions{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+    grid-column: 1/-1;
+}
+
+.btn-primary{
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 22px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(56,189,248,0.25);
+    transition: 0.2s;
+}
+
+.btn-primary:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(56,189,248,0.35);
+}
+
+.btn-back{
+    color: #cbd5e1;
+    font-size:13px;
+    font-weight:600;
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+
+.btn-back:hover{
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+}
+
+.table-card{
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.table-card h3{ font-size:20px; font-weight:700; margin-bottom:20px; }
+
+table{ width:100%; border-collapse:collapse; font-size:14px; }
+
+th{
+    font-size:12px;
+    font-weight:600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+td{
+    padding: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #e2e8f0;
+}
+
+tr:last-child td{ border-bottom:none; }
+tr:hover td{ background: rgba(255,255,255,0.03); }
+
+.kcal-badge{
+    background: rgba(56,189,248,0.12);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 10px;
+    color: var(--primary);
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+}
+
+.muted{ color:var(--muted); font-size:13px; }
+
+.btn-delete{
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px;
+    color: #f87171;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    transition: 0.2s;
+}
+
+.btn-delete:hover{
+    background: rgba(239,68,68,0.22);
+    border-color: rgba(239,68,68,0.45);
+}
+
+.empty{
+    color: var(--muted);
+    font-size:14px;
+    padding: 2rem 0;
+    text-align:center;
+}
+
+@media(max-width:900px){
+    .main{ margin-left:0; width:100%; }
+}
+
+@media(max-width:600px){
+    .form-grid{ grid-template-columns:1fr; }
+    .topbar h2{ font-size:24px; }
+}
+</style>
+</head>
+
+<body>
+
+{% include 'partials/sidebar.html' %}
+
+<div class="main">
+
+    <div class="topbar">
+        <h2>🍎 <span>Food Tracker</span></h2>
+        <p>Log your meals and monitor your daily calorie intake.</p>
+    </div>
+
+    <div class="form-card">
+        <h3>Add New Record</h3>
+        <form method="post" action="{% url 'food_track:add' %}">
+            {% csrf_token %}
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="fname">Food name</label>
+                    <input id="fname" type="text" name="name" placeholder="e.g. Chicken breast" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fcal">Calories</label>
+                    <input id="fcal" type="number" name="calories" placeholder="kcal" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fdate">Date</label>
+                    <input id="fdate" type="date" name="date" value="{{ today|default:'' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="fnotes">Notes</label>
+                    <input id="fnotes" type="text" name="notes" placeholder="Optional notes">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">+ Add Record</button>
+                    <a href="{% url 'users:dashboard' %}" class="btn-back">← Back to Dashboard</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <h3>Recent Records</h3>
+        {% if records %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Food</th>
+                    <th>Calories</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td><strong style="font-weight:600">{{ r.name }}</strong></td>
+                    <td><span class="kcal-badge">{{ r.calories }} kcal</span></td>
+                    <td class="muted">{{ r.date }}</td>
+                    <td class="muted">{{ r.notes|default:"—" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'food_track:delete' r.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn-delete" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="empty">No food records yet — add your first meal above.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+        window.location.href = "{% url 'users:dashboard' %}";
+    }
+});
+</script>
+
+</body>
+</html>

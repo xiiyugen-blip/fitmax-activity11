@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  <style>
+    .days-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;margin-top:18px}
+    .day-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:20px;border-radius:12px;color:#dcefff;box-shadow:0 8px 30px rgba(2,6,23,0.6);text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s;border:1px solid rgba(255,255,255,0.03)}
+    .day-card .day-name{font-weight:700;font-size:16px}
+    .day-card .day-sub{color:var(--muted);margin-top:6px;font-size:13px}
+    .day-card.completed{border-color:rgba(34,197,94,0.25);background:linear-gradient(180deg,rgba(34,197,94,0.08),rgba(17,24,39,0.95));}
+    .day-card.completed .day-note{color:#9fe7c4}
+    .day-card.completed::after{content:'✔';position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:rgba(34,197,94,0.2);display:flex;align-items:center;justify-content:center;color:#9fe7c4;font-size:0.95rem}
+    .day-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(2,6,23,0.7)}
+    .programs-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+    @media(max-width:900px){.programs-grid{grid-template-columns:1fr}}
+    .search-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+    .search-bar input,.search-bar select{padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);color:#e6eef6;font-size:14px;outline:none}
+    .search-bar input{flex:1;min-width:160px}
+    .search-bar button{padding:8px 18px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#4fd1c5);border:none;color:#fff;cursor:pointer;font-weight:600}
+    .search-bar a.clear-btn{padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.05);color:var(--muted);text-decoration:none;border:1px solid rgba(255,255,255,0.08)}
+    .results-table{width:100%;border-collapse:collapse;margin-top:10px}
+    .results-table th{text-align:left;padding:10px 12px;color:var(--muted);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .results-table td{padding:10px 12px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)}
+    .results-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .pagination{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+    .pagination a,.pagination span{padding:6px 14px;border-radius:8px;font-size:13px;text-decoration:none}
+    .pagination a{background:rgba(255,255,255,0.05);color:#e6eef6;border:1px solid rgba(255,255,255,0.08)}
+    .pagination a:hover{background:rgba(255,255,255,0.1)}
+    .pagination .current{background:linear-gradient(90deg,var(--accent),#4fd1c5);color:#fff}
+    .no-results{padding:18px;background:rgba(255,255,255,0.03);border-radius:12px;color:var(--muted);text-align:center}
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="programs-grid">
+  <div>
+    <!-- WEEKLY PLAN -->
+    <div class="card" style="margin-bottom:20px">
+      <h2 style="margin-top:0;margin-bottom:10px">Weekly Workout Plan</h2>
+      <p style="color:var(--muted);margin-bottom:18px">Click any day to open the full workout for that day.</p>
+      {% if days %}
+        <div class="days-grid">
+          {% for item in days %}
+            <a class="day-card{% if item.completed %} completed{% endif %}" href="{% url 'workouts:day_detail' goal=goal day=item.day_key %}">
+              <div class="day-name">{{ item.day_label }}</div>
+              <div class="day-sub">{{ item.workout_type|title }}</div>
+              <div class="day-note">{% if item.completed %}Completed{% else %}Open the full {{ item.day_label }} workout page.{% endif %}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="padding:18px;background:rgba(255,255,255,0.03);border-radius:16px;color:var(--muted)">No workout days available.</div>
+      {% endif %}
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <div class="card">
+      <h3 style="margin-top:0;margin-bottom:14px">Search Exercises</h3>
+      <form method="GET" action="">
+        <input type="hidden" name="goal" value="{{ goal }}">
+        <div class="search-bar">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Search exercise name...">
+          <select name="workout_type">
+            <option value="">All Types</option>
+            {% for value, label in workout_types %}
+              <option value="{{ value }}" {% if filter_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Search</button>
+          {% if search_query or filter_type %}
+            <a class="clear-btn" href="?goal={{ goal }}">Clear</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if search_query or filter_type %}
+        <div style="color:var(--muted);font-size:13px;margin-bottom:10px">
+          {{ page_obj.paginator.count }} result(s) found
+          {% if search_query %}for "<strong style="color:#e6eef6">{{ search_query }}</strong>"{% endif %}
+          {% if filter_type %}— Type: <strong style="color:#e6eef6">{{ filter_type|title }}</strong>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if page_obj.object_list %}
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Exercise</th>
+              <th>Day</th>
+              <th>Type</th>
+              <th>Sets</th>
+              <th>Reps</th>
+              <th>Rest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ex in page_obj %}
+              <tr>
+                <td>{{ ex.exercise_name }}</td>
+                <td>{{ ex.get_day_name_display }}</td>
+                <td>{{ ex.get_workout_type_display }}</td>
+                <td>{{ ex.sets|default:"—" }}</td>
+                <td>{{ ex.reps|default:"—" }}</td>
+                <td>{{ ex.rest_time|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+          {% if page_obj.has_previous %}
+            <a href="?goal={{ goal }}&q={{ search_query }}&workout_type={{ filter_type }}&page={{ page_obj.previous_page_number }}">← Previous</a>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <span class="current">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <a href="?goal={{ goal }}&q={{ search_query }}&workout_type={{ filter_type }}&page={{ num }}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a href="?goal={{ goal }}&q={{ search_query }}&workout_type={{ filter_type }}&page={{ page_obj.next_page_number }}">Next →</a>
+          {% endif %}
+          <span style="color:var(--muted);font-size:13px">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </div>
+
+      {% else %}
+        <div class="no-results">
+          {% if search_query or filter_type %}
+            No exercises found. Try a different search.
+          {% else %}
+            Use the search bar above to find exercises.
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="card" style="height:fit-content">
+    <h4 style="margin:0 0 8px 0">Your Fitness Goal</h4>
+    <div class="small-muted" style="margin-bottom:12px">Selected goal will determine daily routines</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button id="goal-bulking" style="padding:8px 12px;border-radius:8px;background:{% if goal == 'bulking' %}linear-gradient(90deg,var(--accent),#4fd1c5){% else %}transparent{% endif %};border:1px solid rgba(255,255,255,0.06);color:#fff">Bulking</button>
+      <button id="goal-maintain" style="padding:8px 12px;border-radius:8px;background:{% if goal == 'maintain' %}linear-gradient(90deg,var(--accent),#4fd1c5){% else %}transparent{% endif %};border:1px solid rgba(255,255,255,0.06);color:{% if goal == 'maintain' %}#fff{% else %}var(--muted){% endif %}">Maintain</button>
+      <button id="goal-lose" style="padding:8px 12px;border-radius:8px;background:{% if goal == 'lose' %}linear-gradient(90deg,var(--accent),#4fd1c5){% else %}transparent{% endif %};border:1px solid rgba(255,255,255,0.06);color:{% if goal == 'lose' %}#fff{% else %}var(--muted){% endif %}">Lose</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.getElementById('goal-bulking').addEventListener('click', ()=>{ const params=new URLSearchParams(window.location.search); params.set('goal','bulking'); window.location.search = params.toString();});
+document.getElementById('goal-maintain').addEventListener('click', ()=>{ const params=new URLSearchParams(window.location.search); params.set('goal','maintain'); window.location.search = params.toString();});
+document.getElementById('goal-lose').addEventListener('click', ()=>{ const params=new URLSearchParams(window.location.search); params.set('goal','lose'); window.location.search = params.toString();});
+</script>
+{% endblock %}

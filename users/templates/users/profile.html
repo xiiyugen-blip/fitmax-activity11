@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Profile — FitMax</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--sidebar-width:240px}
+    body{margin:0;background:#070b14;color:#fff;font-family:'Inter',sans-serif}
+    .main{margin-left:var(--sidebar-width);width:calc(100% - var(--sidebar-width));padding:28px;min-width:0}
+    @media(max-width:900px){:root{--sidebar-width:100%}.main{margin-left:0;width:100%;padding:16px}}
+    .container{max-width:940px;margin:0 auto;padding:28px}
+    h1{font-size:32px;margin-bottom:8px}
+    p{color:#94a3b8;margin-bottom:24px}
+    .button, button{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:12px 18px;font-weight:700;text-decoration:none;cursor:pointer;border:none}
+    .button{background:rgba(255,255,255,0.06);color:#cbd5e1;margin-bottom:22px}
+    .button:hover, button:hover{background:rgba(255,255,255,0.12)}
+    .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.35)}
+    .card h2{margin-top:0;margin-bottom:14px;font-size:22px}
+    .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;margin-top:20px;align-items:start}
+    .form-row{margin-bottom:0;display:flex;flex-direction:column;gap:8px}
+    .form-row label{display:block;font-weight:600;color:#e2e8f0;margin:0}
+    .form-row input, .form-row select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:#0f172a;color:#fff;min-height:48px;box-sizing:border-box}
+    .form-row input[readonly]{background:rgba(255,255,255,0.05);color:#94a3b8}
+    .submit-btn{background:#38bdf8;color:#041024;margin-top:24px}
+    .message{background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);padding:16px;border-radius:16px;color:#e0f2fe;margin-bottom:18px}
+    .recommendation{background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);padding:18px;border-radius:20px;color:#f8fafc;margin-bottom:20px}
+    .recommendation strong{color:#fff}
+    @media(max-width:900px){.profile-grid{grid-template-columns:1fr;gap:20px}.submit-btn{margin-top:20px}}
+  </style>
+</head>
+<body>
+  {% include 'partials/sidebar.html' %}
+  <div class="main">
+    <div class="container">
+      <a class="button" href="{% url 'users:dashboard' %}">← Back to Dashboard</a>
+      <h1>My Profile</h1>
+      <p>View and edit your onboarding profile details. BMI updates automatically when height or weight changes.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="recommendation">
+        <h2>Your Current Recommendation</h2>
+        <p>
+          {% if recommendation %}
+            You are currently assigned: <strong>{{ recommendation }}</strong>
+          {% else %}
+            Update your profile to see a workout recommendation.
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="card">
+        <form method="post" id="profile-form">
+          {% csrf_token %}
+          <div class="profile-grid">
+            <div class="form-row">
+              <label for="id_age">Age</label>
+              {{ form.age }}
+            </div>
+            <div class="form-row">
+              <label for="id_gender">Gender</label>
+              {{ form.gender }}
+            </div>
+            <div class="form-row">
+              <label for="id_height_cm">Height (cm)</label>
+              {{ form.height_cm }}
+            </div>
+            <div class="form-row">
+              <label for="id_weight_kg">Weight (kg)</label>
+              {{ form.weight_kg }}
+            </div>
+            <div class="form-row">
+              <label for="id_fitness_goal">Fitness Goal</label>
+              {{ form.fitness_goal }}
+            </div>
+            <div class="form-row">
+              <label for="id_fitness_level">Fitness Level</label>
+              {{ form.fitness_level }}
+            </div>
+            <div class="form-row">
+              <label for="id_bmi">BMI</label>
+              <input id="id_bmi" readonly type="text" value="{{ profile.bmi|default:'—' }}">
+            </div>
+          </div>
+
+          <button class="submit-btn button" type="submit">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function calculateBMI(height, weight) {
+    if (!height || !weight) return '';
+    var cm = parseFloat(height);
+    var kg = parseFloat(weight);
+    if (cm <= 0 || kg <= 0) return '';
+    return (kg / Math.pow(cm / 100, 2)).toFixed(1);
+  }
+
+  var heightInput = document.getElementById('id_height_cm');
+  var weightInput = document.getElementById('id_weight_kg');
+  var bmiInput = document.getElementById('id_bmi');
+
+  function updateBMI() {
+    if (!heightInput || !weightInput || !bmiInput) return;
+    var value = calculateBMI(heightInput.value, weightInput.value);
+    bmiInput.value = value !== '' ? value : '';
+  }
+
+  if (heightInput) heightInput.addEventListener('input', updateBMI);
+  if (weightInput) weightInput.addEventListener('input', updateBMI);
+</script>
+</body>
+</html>

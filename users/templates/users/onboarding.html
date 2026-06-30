@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding | Fitness Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; }
+        .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .card { width: 100%; max-width: 520px; background: rgba(15,23,42,0.95); border: 1px solid rgba(148,163,184,0.18); border-radius: 24px; padding: 32px; box-shadow: 0 24px 80px rgba(15,23,42,0.45); }
+        h1 { margin-bottom: 8px; font-size: 2rem; }
+        p.lead { color: #cbd5e1; margin-bottom: 24px; }
+        .message { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); padding: 14px 16px; border-radius: 14px; margin-bottom: 18px; }
+        form { display: grid; gap: 18px; }
+        label { display: block; font-size: 0.95rem; margin-bottom: 8px; color: #e2e8f0; }
+        input, select { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(148,163,184,0.24); background: #020617; color: #f8fafc; font-size: 1rem; }
+        button { width: 100%; padding: 14px 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #38bdf8, #8b5cf6); color: #0f172a; font-weight: 700; cursor: pointer; }
+        .hint { color: #94a3b8; font-size: 0.95rem; margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <section class="page">
+        <div class="card">
+            <h1>Finish Your Profile</h1>
+            <p class="lead">Complete these essential details so we can personalize your fitness guidance.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="message">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit">Save Profile</button>
+            </form>
+            <p class="hint">BMI will be calculated automatically when you submit.</p>
+        </div>
+    </section>
+</body>
+</html>

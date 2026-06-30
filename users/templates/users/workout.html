@@ -1,0 +1,153 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Workout Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--sidebar-width:240px;--bg:#071028;--card:#111827;--card-strong:#17212a;--muted:#94a3b8;--primary:#38bdf8;--surface:#0f172a;--border:#2e3a59}
+    body{font-family:Inter,system-ui,Arial;background:var(--bg);color:#fff;padding:24px;margin:0}
+    .main{margin-left:var(--sidebar-width);width:calc(100% - var(--sidebar-width));padding:40px 28px 28px;min-width:0}
+    h1{margin:0 0 10px;font-size:1.95rem;font-weight:800;letter-spacing:-0.03em;line-height:1.1;color:#f8fafc}
+    .page-subtitle{margin:0 0 24px;color:#cbd5e1;max-width:720px;line-height:1.65}
+    .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+    .plan-card{display:flex;align-items:center;justify-content:center;width:100%;min-height:140px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.18);border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,0.18);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;color:#f8fafc;text-decoration:none;}
+    .plan-card:hover{transform:translateY(-2px);box-shadow:0 24px 50px rgba(0,0,0,0.22);border-color:rgba(56,189,248,0.32)}
+    .plan-card.active{border-color:rgba(56,189,248,0.55);box-shadow:0 24px 58px rgba(56,189,248,0.12)}
+    .plan-card.rest-card{background:rgba(255,255,255,0.05);border-color:rgba(148,163,184,0.12)}
+    .plan-card .day-title{font-size:2rem;font-weight:800;margin:0;color:#fff}
+    .back-link{display:inline-flex;color:#cbd5e1;margin-bottom:18px;text-decoration:none;font-weight:600}
+    @media(max-width:900px){:root{--sidebar-width:100%}.main{margin-left:0;width:100%;padding:24px 18px 18px}}
+    .page-footer{margin-top:28px;padding:18px 22px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid rgba(148,163,184,0.12);color:#e2e8f0;box-shadow:0 14px 34px rgba(0,0,0,0.12);font-size:0.98rem;line-height:1.7}
+
+    /* Search & Filter */
+    .search-section{margin-top:32px;background:rgba(255,255,255,0.05);border:1px solid rgba(148,163,184,0.15);border-radius:20px;padding:24px}
+    .search-section h2{margin:0 0 16px;font-size:1.2rem;font-weight:700;color:#f8fafc}
+    .search-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .search-bar input{flex:1;min-width:160px;padding:10px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:14px;outline:none}
+    .search-bar select{padding:10px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:#0f172a;color:#f8fafc;font-size:14px;outline:none}
+    .search-bar button{padding:10px 20px;border-radius:10px;background:linear-gradient(90deg,#6c5ce7,#38bdf8);border:none;color:#fff;cursor:pointer;font-weight:700;font-size:14px}
+    .search-bar a.clear-btn{padding:10px 16px;border-radius:10px;background:rgba(255,255,255,0.05);color:var(--muted);text-decoration:none;border:1px solid rgba(148,163,184,0.15);font-size:14px}
+    .results-info{color:var(--muted);font-size:13px;margin-bottom:12px}
+    table{width:100%;border-collapse:collapse}
+    table th{text-align:left;padding:10px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid rgba(148,163,184,0.12)}
+    table td{padding:10px 14px;font-size:14px;border-bottom:1px solid rgba(148,163,184,0.07);color:#e2e8f0}
+    table tr:hover td{background:rgba(255,255,255,0.03)}
+    .pagination{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+    .pagination a{padding:6px 14px;border-radius:8px;font-size:13px;text-decoration:none;background:rgba(255,255,255,0.05);color:#e2e8f0;border:1px solid rgba(148,163,184,0.15)}
+    .pagination a:hover{background:rgba(255,255,255,0.1)}
+    .pagination .current{padding:6px 14px;border-radius:8px;font-size:13px;background:linear-gradient(90deg,#6c5ce7,#38bdf8);color:#fff}
+    .pagination .page-info{color:var(--muted);font-size:13px}
+    .no-results{padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;color:var(--muted);text-align:center;font-size:14px}
+  </style>
+</head>
+<body>
+  {% include 'partials/sidebar.html' %}
+
+  <div class="main">
+    <a class="back-link" href="{% url 'users:dashboard' %}">← Back to Dashboard</a>
+    <h1>Weekly Workout Plan</h1>
+    <p class="page-subtitle">A clean, modern schedule for the week. Each day gets its own feature card with a polished dark theme and responsive spacing.</p>
+
+    <!-- DAY CARDS -->
+    <div class="plan-grid">
+      <a class="plan-card" href="{% url 'users:workout_day' day='monday' %}"><div class="day-title">Monday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='tuesday' %}"><div class="day-title">Tuesday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='wednesday' %}"><div class="day-title">Wednesday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='thursday' %}"><div class="day-title">Thursday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='friday' %}"><div class="day-title">Friday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='saturday' %}"><div class="day-title">Saturday</div></a>
+      <a class="plan-card" href="{% url 'users:workout_day' day='sunday' %}"><div class="day-title">Sunday</div></a>
+    </div>
+
+    <div class="page-footer">"Don't Stop Hanggang Hindi Ka Pa Masarap!"</div>
+
+    <!-- SEARCH & FILTER SECTION -->
+    <div class="search-section">
+      <h2>Search Exercises</h2>
+      <form method="GET" action="">
+        <div class="search-bar">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Search exercise name...">
+          <select name="workout_type">
+            <option value="">All Types</option>
+            {% for value, label in workout_types %}
+              <option value="{{ value }}" {% if filter_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Search</button>
+          {% if search_query or filter_type %}
+            <a class="clear-btn" href="?">Clear</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if search_query or filter_type %}
+        <div class="results-info">
+          {{ page_obj.paginator.count }} result(s)
+          {% if search_query %}for "<strong style="color:#f8fafc">{{ search_query }}</strong>"{% endif %}
+          {% if filter_type %}— Type: <strong style="color:#f8fafc">{{ filter_type|title }}</strong>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if page_obj.object_list %}
+        <table>
+          <thead>
+            <tr>
+              <th>Exercise</th>
+              <th>Day</th>
+              <th>Type</th>
+              <th>Sets</th>
+              <th>Reps</th>
+              <th>Rest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ex in page_obj %}
+              <tr>
+                <td>{{ ex.exercise_name }}</td>
+                <td>{{ ex.get_day_name_display }}</td>
+                <td>{{ ex.get_workout_type_display }}</td>
+                <td>{{ ex.sets|default:"—" }}</td>
+                <td>{{ ex.reps|default:"—" }}</td>
+                <td>{{ ex.rest_time|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+          {% if page_obj.has_previous %}
+            <a href="?q={{ search_query }}&workout_type={{ filter_type }}&page={{ page_obj.previous_page_number }}">← Previous</a>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <span class="current">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <a href="?q={{ search_query }}&workout_type={{ filter_type }}&page={{ num }}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a href="?q={{ search_query }}&workout_type={{ filter_type }}&page={{ page_obj.next_page_number }}">Next →</a>
+          {% endif %}
+          <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </div>
+
+      {% else %}
+        <div class="no-results">
+          {% if search_query or filter_type %}No exercises found. Try a different search.{% else %}Use the search bar above to find exercises.{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <script>
+    const dayMap = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const today = dayMap[new Date().getDay()];
+    const activeCard = document.querySelector(`.plan-card[data-day="${today}"]`);
+    if(activeCard) activeCard.classList.add('active');
+  </script>
+</body>
+</html>

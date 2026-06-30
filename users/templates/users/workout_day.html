@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <a href="{% url 'users:workout' %}" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.30);color:#dbeafe;text-decoration:none;font-weight:700;margin-bottom:22px;">
+    &larr; Back to Workout Plan
+  </a>
+
+  <h2 style="margin-top:8px">{{ day|title }}</h2>
+
+  <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+    <div>
+      <div class="small-muted">Daily Progress</div>
+      <div style="color:#9fe7c4">{{ completed_ids|length }} / {{ exercises|length }} completed</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      {% if day_completed %}
+        <div style="padding:8px 12px;border-radius:999px;background:rgba(34,197,94,0.16);color:#bbf7d0;font-size:0.85rem;">✅ Completed Today</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <ul style="list-style:none;padding:0;display:grid;gap:12px;margin-top:18px;">
+    {% for ex in exercises %}
+      <li style="background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,0.03)">
+        <div style="width:110px;height:80px;flex-shrink:0;border-radius:8px;overflow:hidden;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--muted)">
+          {% if ex.media_url %}
+            <img src="{{ ex.media_url }}" alt="{{ ex.exercise_name }}" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            <div style="font-size:12px">No Image</div>
+          {% endif %}
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <strong style="font-size:1.05em">{{ ex.exercise_name }}</strong>
+            <div class="small-muted">Sets: {{ ex.sets|default:"—" }} · Reps: {{ ex.reps|default:"—" }}</div>
+          </div>
+          <div style="margin-top:8px;color:var(--muted)">{{ ex.exercise_description }}</div>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">Rest: {{ ex.rest_time|default:"—" }}</div>
+        </div>
+        <div>
+          {% if ex.id in completed_ids %}
+            <button class="mark-btn" data-ex-id="{{ ex.id }}" data-completed="1"
+              style="background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:#9fe7c4;cursor:pointer">
+              Completed
+            </button>
+          {% else %}
+            <button class="mark-btn" data-ex-id="{{ ex.id }}" data-completed="0"
+              style="background:linear-gradient(90deg,var(--accent),#4fd1c5);border:none;padding:8px 10px;border-radius:8px;color:#021022;cursor:pointer">
+              Mark Completed
+            </button>
+          {% endif %}
+        </div>
+      </li>
+    {% empty %}
+      <li style="padding:22px;border-radius:18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#cbd5e1;">
+        No exercises found for this day.
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if not day_completed %}
+  <div style="display:flex;justify-content:flex-end;margin-top:22px">
+    <button id="markDayDone" style="border:none;border-radius:10px;padding:12px 18px;background:#22c55e;color:#041024;font-weight:700;cursor:pointer">
+      Mark as Done
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,20,0.8);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:24px;z-index:9999">
+  <div style="background:#0f172a;border-radius:22px;padding:28px;max-width:460px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+    <h3 style="margin:0 0 12px;color:#fff">Are you sure you have completed today's workout?</h3>
+    <p style="color:#cbd5e1;margin:0 0 22px">Once confirmed, this workout cannot be marked done again for today.</p>
+    <div style="display:flex;gap:12px;justify-content:flex-end">
+      <button id="cancelConfirm" style="background:transparent;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;padding:10px 16px;border-radius:12px;cursor:pointer">Cancel</button>
+      <button id="confirmDone" style="background:#22c55e;color:#041024;padding:10px 16px;border:none;border-radius:12px;cursor:pointer">Yes, I Completed It</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="successModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,20,0.8);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:24px;z-index:9999">
+  <div style="background:#0f172a;border-radius:22px;padding:28px;max-width:500px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.45);text-align:center;">
+    <div style="font-size:48px;margin-bottom:18px">🎉</div>
+    <h3 style="margin:0 0 14px;color:#fff">Congratulations! Workout completed!</h3>
+    <p id="successQuote" style="color:#cbd5e1;margin:0 0 24px"></p>
+    <button id="closeSuccess" style="background:#38bdf8;color:#041024;padding:12px 20px;border:none;border-radius:12px;cursor:pointer;font-weight:700">Continue</button>
+  </div>
+</div>
+
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+document.querySelectorAll('.mark-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const exId = btn.dataset.exId;
+    const completed = btn.dataset.completed === '1';
+    const action = completed ? 'incomplete' : 'complete';
+    const fd = new FormData();
+    fd.append('ex_id', exId);
+    fd.append('action', action);
+    const res = await fetch('{% url "workouts:toggle_progress" %}', {
+      method: 'POST', body: fd,
+      headers: {'X-CSRFToken': getCookie('csrftoken')}
+    });
+    if (res.ok) {
+      if (action === 'complete') {
+        btn.textContent = 'Completed';
+        btn.dataset.completed = '1';
+        btn.style.background = 'transparent';
+        btn.style.border = '1px solid rgba(255,255,255,0.06)';
+        btn.style.color = '#9fe7c4';
+      } else {
+        btn.textContent = 'Mark Completed';
+        btn.dataset.completed = '0';
+        btn.style.background = 'linear-gradient(90deg,var(--accent),#4fd1c5)';
+        btn.style.border = 'none';
+        btn.style.color = '#021022';
+      }
+    }
+  });
+});
+
+const markDayDone = document.getElementById('markDayDone');
+const confirmModal = document.getElementById('confirmModal');
+const successModal = document.getElementById('successModal');
+
+markDayDone?.addEventListener('click', () => { confirmModal.style.display = 'flex'; });
+document.getElementById('cancelConfirm')?.addEventListener('click', () => { confirmModal.style.display = 'none'; });
+document.getElementById('closeSuccess')?.addEventListener('click', () => { successModal.style.display = 'none'; window.location.reload(); });
+
+document.getElementById('confirmDone')?.addEventListener('click', async () => {
+  const fd = new FormData();
+  fd.append('goal', '{{ goal }}');
+  fd.append('day', '{{ day }}');
+  const res = await fetch('{% url "workouts:complete_day" %}', {
+    method: 'POST', credentials: 'same-origin',
+    headers: {'X-CSRFToken': getCookie('csrftoken')}, body: fd,
+  });
+  confirmModal.style.display = 'none';
+  if (!res.ok) {
+    const data = await res.json();
+    alert(data.message || 'Unable to complete workout.');
+    return;
+  }
+  const data = await res.json();
+  document.getElementById('successQuote').textContent = data.quote;
+  successModal.style.display = 'flex';
+});
+</script>
+{% endblock %}

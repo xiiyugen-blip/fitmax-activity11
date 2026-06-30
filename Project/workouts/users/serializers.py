@@ -1,0 +1,24 @@
+from rest_framework import serializers
+from .models import UserProfile
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+    email = serializers.CharField(source='user.email', read_only=True)
+
+    class Meta:
+        model = UserProfile
+        fields = [
+            'id',
+            'username',
+            'email',
+            'age',
+            'gender',
+            'height_cm',
+            'weight_kg',
+            'fitness_goal',
+            'fitness_level',
+            'bmi',
+            'recommended_workout',
+            'is_completed',
+        ]

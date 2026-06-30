@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Fitness Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+:root{
+    --bg:#070b14;
+    --sidebar-width:240px;
+    --card:#111827cc;
+    --border:rgba(255,255,255,0.08);
+    --primary:#38bdf8;
+    --secondary:#8b5cf6;
+    --text:#ffffff;
+    --muted:#94a3b8;
+    --glass:rgba(255,255,255,0.05);
+    --shadow:0 20px 50px rgba(0,0,0,0.45);
+}
+
+body{
+    min-height:100vh;
+    background:
+    radial-gradient(circle at top left,#8b5cf633,transparent 25%),
+    radial-gradient(circle at bottom right,#38bdf833,transparent 25%),
+    var(--bg);
+
+    color:white;
+    display:flex;
+    overflow-x:hidden;
+}
+
+.sidebar{
+    width:var(--sidebar-width);
+    min-height:100vh;
+    background:rgba(17,24,39,0.75);
+    backdrop-filter:blur(18px);
+    border-right:1px solid var(--border);
+    padding:26px 20px;
+    position:fixed;
+    left:0;
+    top:0;
+    z-index:1000;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:45px;
+}
+
+.logo-box{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    background:linear-gradient(135deg,var(--secondary),var(--primary));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    font-weight:800;
+    box-shadow:0 15px 35px rgba(56,189,248,0.35);
+}
+
+.logo h2{
+    font-size:24px;
+    font-weight:800;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-decoration:none;
+    color:#cbd5e1;
+    padding:16px 18px;
+    border-radius:18px;
+    margin-bottom:12px;
+    transition:0.3s;
+    font-weight:600;
+}
+
+.sidebar a:hover{
+    background:linear-gradient(
+        135deg,
+        rgba(139,92,246,0.25),
+        rgba(56,189,248,0.18)
+    );
+    transform:translateX(5px);
+    color:white;
+}
+
+.main{
+    margin-left:var(--sidebar-width);
+    width:calc(100% - var(--sidebar-width));
+    padding:30px;
+    position:relative;
+    z-index:1;
+    min-width:0;
+}
+
+.topbar{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    backdrop-filter:blur(16px);
+    border-radius:30px;
+    padding:30px;
+    margin-bottom:25px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.topbar::before{
+    content:'';
+    position:absolute;
+    width:250px;
+    height:250px;
+    background:rgba(255,255,255,0.05);
+    border-radius:50%;
+    top:-120px;
+    right:-80px;
+}
+
+.topbar h2{
+    font-size:38px;
+    margin-bottom:8px;
+    font-weight:800;
+}
+
+.topbar span{
+    background:linear-gradient(135deg,var(--primary),#ffffff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.topbar p{
+    color:var(--muted);
+    font-size:15px;
+}
+
+.goal-card{
+    background:linear-gradient(
+        135deg,
+        rgba(139,92,246,0.18),
+        rgba(56,189,248,0.10)
+    );
+
+    border:1px solid var(--border);
+    border-radius:28px;
+    padding:28px;
+    margin-bottom:24px;
+    box-shadow:var(--shadow);
+}
+
+.goal-card h3{
+    margin-bottom:18px;
+    font-size:24px;
+}
+
+.badge{
+    display:inline-block;
+    padding:12px 20px;
+    border-radius:16px;
+    background:linear-gradient(135deg,var(--secondary),var(--primary));
+    font-weight:700;
+    font-size:15px;
+    box-shadow:0 10px 25px rgba(56,189,248,0.25);
+}
+
+.quote{
+    margin-top:18px;
+    color:#dbeafe;
+    font-style:italic;
+    font-size:15px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:22px;
+    margin-bottom:24px;
+}
+
+.card{
+    background:var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(16px);
+    border-radius:28px;
+    padding:25px;
+    position:relative;
+    overflow:hidden;
+    transition:0.35s;
+    box-shadow:var(--shadow);
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(255,255,255,0.18);
+}
+
+.card::before{
+    content:'';
+    position:absolute;
+    width:160px;
+    height:160px;
+    background:rgba(255,255,255,0.03);
+    border-radius:50%;
+    top:-80px;
+    right:-70px;
+}
+
+.card-icon{
+    width:62px;
+    height:62px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    margin-bottom:20px;
+
+    background:linear-gradient(
+        135deg,
+        var(--secondary),
+        var(--primary)
+    );
+}
+
+.card h3{
+    color:#cbd5e1;
+    margin-bottom:10px;
+    font-size:15px;
+}
+
+.big{
+    font-size:30px;
+    font-weight:800;
+    line-height:1.2;
+}
+
+.motivation{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    backdrop-filter:blur(18px);
+    border-radius:28px;
+    padding:30px;
+    box-shadow:var(--shadow);
+}
+
+.motivation h3{
+    font-size:24px;
+    margin-bottom:20px;
+}
+
+.motivation-box{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+}
+
+.motivation-item{
+    background:rgba(255,255,255,0.04);
+    padding:20px;
+    border-radius:20px;
+    color:#e2e8f0;
+    transition:0.3s;
+}
+
+.motivation-item:hover{
+    transform:translateY(-5px);
+    background:rgba(255,255,255,0.07);
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:100%;
+        height:auto;
+        position:relative;
+        min-height:auto;
+    }
+
+    body{
+        flex-direction:column;
+    }
+
+    :root{ --sidebar-width:100%; }
+    .main{
+        margin-left:0;
+        width:100%;
+    }
+
+}
+
+@media(max-width:600px){
+
+    .topbar h2{
+        font-size:28px;
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+{% include 'partials/sidebar.html' %}
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <h2>Welcome back, <span>{{ request.user.username }}</span></h2>
+        <p>
+            Transform your body. Build discipline. Become unstoppable.
+        </p>
+    </div>
+
+    <!-- GOAL -->
+    <div class="goal-card">
+
+        <h3>Your Fitness Goal</h3>
+
+        <div class="badge">
+            {% if request.user.profile.goal %}
+                {{ request.user.profile.goal }}
+            {% else %}
+                Not Set
+            {% endif %}
+        </div>
+
+        <p class="quote">
+            "Consistency beats motivation every single time."
+        </p>
+
+    </div>
+
+   {% if user.is_staff %}
+    <!-- BUSINESS DASHBOARD STATS (Activity 11) -->
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-icon">🏋️</div>
+            <h3>Total Products</h3>
+            <div class="big">{{ total_products }}</div>
+            <p style="margin-top:12px;color:var(--muted);font-size:14px">Workout exercises in system</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">👥</div>
+            <h3>Total Customers</h3>
+            <div class="big">{{ total_customers }}</div>
+            <p style="margin-top:12px;color:var(--muted);font-size:14px">Registered members</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📦</div>
+            <h3>Total Orders</h3>
+            <div class="big">{{ total_orders }}</div>
+            <p style="margin-top:12px;color:var(--muted);font-size:14px">Completed workout records</p>
+        </div>
+
+    </div>
+
+    <!-- RECENT ENTRIES -->
+    <div class="motivation" style="margin-bottom:24px;">
+        <h3>Recent Orders (Workout Completions)</h3>
+        <div style="margin-top:18px;overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;color:#e2e8f0">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:10px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)">User</th>
+                        <th style="text-align:left;padding:10px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)">Exercise</th>
+                        <th style="text-align:left;padding:10px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)">Status</th>
+                        <th style="text-align:left;padding:10px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td style="padding:10px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)">{{ order.user.username }}</td>
+                        <td style="padding:10px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)">{{ order.workout.exercise_name }}</td>
+                        <td style="padding:10px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)">{% if order.completed %}✅ Completed{% else %}⏳ Pending{% endif %}</td>
+                        <td style="padding:10px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)">{{ order.completed_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="padding:14px;color:var(--muted);text-align:center">No records yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- WORKOUT FREQUENCY -->
+
+    <!-- WORKOUT FREQUENCY -->
+    <div class="card" style="margin-bottom:24px;">
+        <h3>Workout Frequency</h3>
+        <p style="color:var(--muted);margin-top:8px">Your current weekly workout days.</p>
+        <div style="margin-top:18px;font-weight:700;font-size:18px">{{ workout_days }} Days per week</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-icon">🔥</div>
+
+            <h3>Calories Remaining</h3>
+
+            <div class="big" id="dashboardCaloriesRemaining">
+                {{ calories_remaining }} kcal
+            </div>
+            <p style="margin-top:12px;color:var(--muted);font-size:14px">
+                <span id="dashboardCaloriesConsumed">{{ calories_consumed }}</span> / <span id="dashboardCaloriesTarget">{{ calories_target }}</span> kcal consumed today
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🏆</div>
+
+            <h3>Workout Days</h3>
+
+            <div class="big">
+                {{ request.user.profile.workout_days }} Days
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">💪</div>
+
+            <h3>Main Focus</h3>
+
+            <div class="big">
+
+                {% if request.user.profile.goal == "Bulking" %}
+                    Muscle Growth
+                {% elif request.user.profile.goal == "Getting Lean" %}
+                    Fat Burn
+                {% else %}
+                    Body Balance
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">💧</div>
+
+            <h3>Reminder</h3>
+
+            <div class="big">
+                Drink Water
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MOTIVATION -->
+    <div class="motivation">
+
+        <h3>Daily Motivation</h3>
+
+        <div class="motivation-box">
+
+            <div class="motivation-item">
+                "No excuses. Just progress."
+            </div>
+
+            <div class="motivation-item">
+                "Train insane or remain the same."
+            </div>
+
+            <div class="motivation-item">
+                "Your body reflects your discipline."
+            </div>
+
+            <div class="motivation-item">
+                "Pain is temporary. Pride is forever."
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+<script>
+function openFoodDashboard(e){
+    const url = "{% url 'food_track:dashboard' %}";
+    document.body.style.transition = 'opacity 300ms ease';
+    document.body.style.opacity = '0';
+    setTimeout(()=> window.location.href = url, 300);
+    if(e) e.preventDefault();
+}
+
+var _ftLink = document.getElementById('foodtrack-link');
+if(_ftLink){
+    _ftLink.addEventListener('click', openFoodDashboard);
+}
+
+var _wkLink = document.getElementById('workout-link');
+if(_wkLink){
+    _wkLink.addEventListener('click', function(e){
+        document.body.style.transition = 'opacity 250ms ease';
+        document.body.style.opacity = '0';
+        setTimeout(()=> window.location.href = _wkLink.href, 250);
+        e.preventDefault();
+    });
+}
+
+document.addEventListener('keydown', function(evt){
+    if(evt.key === 'f' || evt.key === 'F'){
+        openFoodDashboard();
+    }
+});
+</script>
+
+<script>
+    window.firebaseConfig = {{ firebase_config_json|safe }};
+    window.firebaseUserId = "{{ firebase_user_id }}";
+    window.firebaseCurrentDate = "{{ firebase_current_date }}";
+    window.caloriesTarget = {{ calories_target|default:2200 }};
+</script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="{% static 'food_track/firebase-live.js' %}"></script>
+</html>

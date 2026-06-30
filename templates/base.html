@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Workout Programs</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#071226;
+      --panel:#0d2033;
+      --muted:#98a6b3;
+      --accent:#6c5ce7;
+      --card:#0f2a3f;
+      --glass: rgba(255,255,255,0.03);
+    }
+    html,body{height:100%;}
+    body{font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;margin:0;color:#e6eef6;background:linear-gradient(180deg,#061224 0%, #03101a 100%);}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:220px;background:linear-gradient(180deg,var(--panel),#051420);padding:24px;color:#9fb3c8}
+    .sidebar .brand{font-weight:800;color:white;margin-bottom:18px}
+    .main{flex:1;padding:28px}
+    .card{background:linear-gradient(180deg,var(--card),#0a2436);border-radius:12px;padding:18px;color:#e6eef6;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    a, a:visited{color:inherit}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .small-muted{color:var(--muted);font-size:0.9em}
+    .page-title{font-size:18px;font-weight:700;color:#fff}
+    {% block head %}{% endblock %}
+  </style>
+</head>
+<body>
+  <div class="app">
+    {% block sidebar %}
+    <aside class="sidebar">
+      <div class="brand">FITMAX</div>
+      <nav style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+        <a href="#">Dashboard</a>
+        <a href="/workouts/">Workout Plan</a>
+        <a href="/food/">Food Tracker</a>
+        <a href="/users/">My Profile</a>
+      </nav>
+    </aside>
+    {% endblock %}
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Workout Programs</div>
+          <div class="small-muted">Choose a day to view its workouts</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="small-muted">Welcome back</div>
+          <div style="width:44px;height:44px;background:linear-gradient(90deg,var(--accent),#4fd1c5);border-radius:50%"></div>
+        </div>
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

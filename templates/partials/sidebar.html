@@ -1,0 +1,182 @@
+{% comment %} Sidebar partial with active link detection {% endcomment %}
+{% url 'users:dashboard' as dashboard_url %}
+{% url 'food_track:dashboard' as food_url %}
+{% url 'food_track:nutrition_progress' as nutrition_url %}
+{% url 'users:workout' as workout_url %}
+{% url 'users:profile' as profile_url %}
+{% url 'users:settings' as settings_url %}
+{% url 'security:login' as logout_url %}
+
+<style>
+:root{
+    --sidebar-width: 240px;
+    --border: rgba(255,255,255,0.08);
+    --primary: #38bdf8;
+    --secondary: #8b5cf6;
+}
+
+.sidebar{
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: rgba(17,24,39,0.88);
+    /* remove heavy blur to avoid visual bleed */
+    /* backdrop-filter intentionally removed */
+    border-right: 1px solid var(--border);
+    padding: 26px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    overflow-y: auto; /* allow sidebar to scroll independently */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56,189,248,0.45) rgba(255,255,255,0.08);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 10px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(56,189,248,0.35);
+    border-radius: 999px;
+    border: 2px solid rgba(17,24,39,0.88);
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(56,189,248,0.55);
+}
+
+/* ensure full-height layout so content area can scroll independently */
+html,body{height:100%;margin:0}
+
+
+.logo{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 45px;
+}
+
+.logo-box{
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    box-shadow: 0 15px 35px rgba(56,189,248,0.35);
+}
+
+.logo h2{
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.sidebar a{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #cbd5e1;
+    padding: 16px 18px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+    transition: 0.3s;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+}
+
+.sidebar a:hover{
+    background: linear-gradient(
+        135deg,
+        rgba(139,92,246,0.25),
+        rgba(56,189,248,0.18)
+    );
+    transform: translateX(5px);
+    color: #fff;
+}
+
+.sidebar a.active{
+    background: linear-gradient(
+        135deg,
+        rgba(139,92,246,0.35),
+        rgba(56,189,248,0.25)
+    );
+    color: #fff;
+    border: 1px solid rgba(56,189,248,0.2);
+    transform: translateX(5px);
+}
+
+body{overflow-x:hidden;overflow-y:auto;}
+/* make sure main content is always pushed right of sidebar */
+.sidebar{
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: rgba(17,24,39,0.95);
+    /* remove heavy blur to avoid visual bleed */
+    /* backdrop-filter intentionally removed */
+    border-right: 1px solid var(--border);
+    padding: 26px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    overflow-y: auto; /* allow sidebar to scroll independently */
+}
+.main{
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    height: 100vh;
+    overflow-y: auto;
+    padding: 48px 36px 40px;
+    position: relative;
+    z-index: 1;
+}
+.page-content{
+    max-width: 1240px;
+    margin: 0 auto;
+    width: 100%;
+}
+.table-wrapper{
+    overflow-x: auto;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.03);
+    padding: 12px;
+}
+
+@media(max-width: 900px){
+    .sidebar{
+        width: 100%;
+        height: auto;
+        position: relative;
+        min-height: auto;
+    }
+    :root{ --sidebar-width: 100%; }
+    .main{
+        margin-left: 0;
+        width: 100%;
+        height: auto;
+    }
+}
+</style>
+
+<div class="sidebar">
+    <div class="logo">
+        <div class="logo-box">🏋️</div>
+        <h2>FITMAX</h2>
+    </div>
+
+    <a href="{{ dashboard_url }}" class="{% if request.path == dashboard_url %}active{% endif %}">🏠 Dashboard</a>
+    <a href="{{ food_url }}" id="foodtrack-link" class="{% if request.path == food_url %}active{% endif %}">🍎 Food Tracker</a>
+    <a href="{{ nutrition_url }}" class="{% if request.path == nutrition_url %}active{% endif %}">📈 Nutrition Progress</a>
+    <a href="{{ workout_url }}" id="workout-link" class="{% if request.path == workout_url %}active{% endif %}">🔥 Workout Plan</a>
+    <a href="{{ profile_url }}" class="{% if request.path == profile_url %}active{% endif %}">⚙ My Profile</a>
+    <a href="{{ settings_url }}" class="{% if request.path == settings_url %}active{% endif %}">🔧 Settings</a>
+    <a href="{{ logout_url }}" class="{% if request.path == logout_url %}active{% endif %}">🚪 Logout</a>
+</div>

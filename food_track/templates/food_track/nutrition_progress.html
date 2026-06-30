@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Nutrition Progress — FitMax</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#070b14;--card:#111827;--muted:#94a3b8;--primary:#38bdf8;--success:#22c55e;--warning:#fbbf24;--danger:#f97316;--bad:#ef4444;--border:rgba(255,255,255,0.08)}
+        *{box-sizing:border-box}
+        body{font-family:Inter,system-ui,Arial;background:var(--bg);color:#fff;margin:0;overflow-x:hidden}
+        .main{margin-left:240px;padding:48px 36px 40px;min-height:100vh}
+        .page-content{max-width:1320px;margin:0 auto}
+        .hero{background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(139,92,246,0.28));border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:24px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+        .hero h1{margin:0 0 8px;font-size:1.7rem}
+        .hero p{margin:0;color:#cbd5e1;max-width:700px}
+        .pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,0.1);font-weight:600;font-size:0.9rem}
+        .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+        .metric-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:18px;padding:18px;min-height:130px}
+        .metric-card .label{font-size:0.85rem;color:#cbd5e1;margin-bottom:8px;letter-spacing:0.01em}
+        .metric-card .value{font-size:1.6rem;font-weight:800;margin-bottom:10px}
+        .metric-card .sub{font-size:0.9rem;color:#94a3b8}
+        .score-badge{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:999px;font-weight:800;background:rgba(34,197,94,0.16);color:#bbf7d0}
+        .score-badge.warning{background:rgba(249,115,22,0.16);color:#fdba74}
+        .score-badge.danger{background:rgba(239,68,68,0.16);color:#fecaca}
+        .board{display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;margin-bottom:24px}
+        .card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:22px;padding:20px}
+        .card h2{margin:0 0 14px;font-size:1.1rem}
+        .week-table{width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--border)}
+        .week-table-header,.week-table-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr 1fr 1fr;align-items:center;padding:14px 18px}
+        .week-table-header{background:rgba(255,255,255,0.04);font-size:0.9rem;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8}
+        .week-table-row{background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.05)}
+        .week-table-row:last-child{border-bottom:none}
+        .week-table-row span{font-size:0.95rem;color:#e2e8f0}
+        .week-table-row strong{color:#f8fafc}
+        .day-label{font-weight:700}
+        .status-chip{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em}
+        .status.excellent{background:rgba(34,197,94,0.14);color:#dcfce7}
+        .status.good{background:rgba(250,204,21,0.14);color:#fef9c3}
+        .status.needs{background:rgba(249,115,22,0.14);color:#fed7aa}
+        .status.poor{background:rgba(239,68,68,0.14);color:#fecaca}
+        .chart-card{display:flex;flex-direction:column;gap:14px}
+        .chart-card .chart-title{font-size:0.98rem;margin:0;color:#cbd5e1}
+        .chart-axis{display:flex;align-items:flex-end;gap:8px;height:180px;padding:10px 0}
+        .chart-bar{flex:1;border-radius:10px 10px 4px 4px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#fff;font-size:0.75rem}
+        .chart-bar.goal{background:rgba(34,197,94,0.25)}
+        .chart-bar.calories{background:linear-gradient(180deg,var(--primary),#0ea5e9)}
+        .chart-bar.protein{background:linear-gradient(180deg,var(--success),#16a34a)}
+        .chart-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:0.85rem;color:#94a3b8}
+        .chart-legend .item{display:flex;align-items:center;gap:8px}
+        .chart-legend .indicator{width:10px;height:10px;border-radius:999px}
+        .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+        .summary-list{padding:18px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:18px}
+        .summary-list li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+        .summary-list li:last-child{border-bottom:none}
+        .summary-list strong{color:#f8fafc}
+        .summary-list span{color:#94a3b8}
+        @media(max-width:1100px){.board{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.week-table-header,.week-table-row{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 1fr 1fr}} 
+        @media(max-width:760px){.main{margin-left:0;padding:24px 16px 24px}.grid{grid-template-columns:1fr}.week-table-header,.week-table-row{grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 1fr;gap:8px;display:grid}
+            .chart-axis{gap:5px;height:160px}}
+        .status{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em}
+        .status.excellent{background:rgba(34,197,94,0.16);color:#bbf7d0}
+        .status.good{background:rgba(250,204,21,0.16);color:#fde68a}
+        .status.needs{background:rgba(249,115,22,0.16);color:#fdba74}
+        .status.poor{background:rgba(239,68,68,0.16);color:#fecaca}
+        .progress{height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden}
+        .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--success));border-radius:inherit}
+        .progress.warn > span{background:linear-gradient(90deg,var(--warning),var(--danger))}
+        .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;color:#cbd5e1;font-size:0.85rem}
+        .legend span{display:inline-flex;align-items:center;gap:6px}
+        .legend .dot{width:10px;height:10px;border-radius:50%}
+        .chart-box{height:220px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));padding:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+        .bar{flex:1;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--primary),#0ea5e9);min-height:20px;position:relative}
+        .bar span{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:0.75rem;color:#fff;font-weight:700}
+        .list{display:grid;gap:10px}
+        .list .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08)}
+        .list .row:last-child{border-bottom:none}
+        .footer-note{margin-top:20px;padding:16px 18px;border-radius:18px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.16);color:#dbeafe}
+        @media(max-width:1100px){.board{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:760px){.main{margin-left:0;padding:24px 16px 24px}.grid{grid-template-columns:1fr}.day-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    {% include 'partials/sidebar.html' %}
+    <div class="main">
+        <div class="page-content">
+            <section class="hero">
+                <div>
+                    <h1>Nutrition Progress</h1>
+                    <p>Track your weekly nutrition trends, compare intake against your goal, and identify which days need the most attention.</p>
+                </div>
+                <div class="pill">📅 {{ week_start|date:"M d" }} – {{ week_end|date:"M d" }}</div>
+            </section>
+
+            <section class="grid">
+                <div class="metric-card">
+                    <div class="label">Nutrition Score</div>
+                    <div class="value">{{ weekly_score }}/100</div>
+                    <div class="sub">Based on consistency with your calorie goal</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Goal Achieved</div>
+                    <div class="value">{{ goal_achieved }} / 7</div>
+                    <div class="sub">Days that stayed close to target</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg. Calories</div>
+                    <div class="value">{{ average_calories }} kcal</div>
+                    <div class="sub">Per day this week</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg. Protein</div>
+                    <div class="value">{{ average_protein }} g</div>
+                    <div class="sub">Goal: {{ protein_target }} g/day</div>
+                </div>
+            </section>
+
+            <section class="board">
+                <div class="card">
+                    <h2>Weekly Nutrition Overview</h2>
+                    <div class="week-table">
+                        <div class="week-table-header">
+                            <span>Day</span>
+                            <span>Status</span>
+                            <span>Score</span>
+                            <span>Calories</span>
+                            <span>Protein</span>
+                            <span>Meals</span>
+                            <span>Goal</span>
+                        </div>
+                        {% for day in daily_summary %}
+                        <div class="week-table-row">
+                            <span class="day-label">{{ day.full_label }}</span>
+                            <span><span class="status-chip {% if day.status == 'Excellent' %}excellent{% elif day.status == 'Good' %}good{% elif day.status == 'Needs Improvement' %}needs{% else %}poor{% endif %}">{{ day.status }}</span></span>
+                            <strong>{{ day.score }}/100</strong>
+                            <span>{{ day.calories }} kcal</span>
+                            <span>{{ day.protein }} g</span>
+                            <span>{{ day.meals }}</span>
+                            <span>{{ day.target }} kcal</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Weekly Nutrition Report</h2>
+                    <div class="list">
+                        <div class="row"><span>Best Day</span><strong>{{ best_day.full_label }}</strong></div>
+                        <div class="row"><span>Needs Improvement</span><strong>{{ worst_day.full_label }}</strong></div>
+                        <div class="row"><span>Total Calories</span><strong>{{ total_calories }} kcal</strong></div>
+                        <div class="row"><span>Total Meals Logged</span><strong>{{ total_meals }}</strong></div>
+                        <div class="row"><span>Average Calories</span><strong>{{ average_calories }} kcal/day</strong></div>
+                    </div>
+                    <div class="footer-note">{{ recommendation }}</div>
+                </div>
+            </section>
+
+            <section class="board">
+                <div class="card chart-card">
+                    <h2 class="chart-title">Daily Calories vs Goal</h2>
+                    <div class="chart-axis">
+                        {% for day in daily_summary %}
+                        <div class="chart-bar calories" style="height:{{ day.calories_bar_height }}px"><span>{{ day.label }}</span></div>
+                        {% endfor %}
+                    </div>
+                    <div class="chart-legend">
+                        <div class="item"><span class="indicator" style="background:var(--primary)"></span>Calories</div>
+                        <div class="item"><span class="indicator" style="background:var(--success)"></span>Goal</div>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <h2 class="chart-title">Protein Intake</h2>
+                    <div class="chart-axis">
+                        {% for day in daily_summary %}
+                        <div class="chart-bar protein" style="height:{{ day.protein_bar_height }}px"><span>{{ day.label }}</span></div>
+                        {% endfor %}
+                    </div>
+                    <div class="chart-legend">
+                        <div class="item"><span class="indicator" style="background:var(--success)"></span>Protein</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

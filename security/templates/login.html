@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FitMax Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+:root{
+    --bg:#050816;
+    --primary:#38bdf8;
+    --secondary:#8b5cf6;
+    --glass:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.08);
+    --text:#ffffff;
+    --muted:#94a3b8;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    position:relative;
+
+    background:
+    radial-gradient(circle at top left,#8b5cf644,transparent 25%),
+    radial-gradient(circle at bottom right,#38bdf844,transparent 25%),
+    linear-gradient(135deg,#050816,#0f172a);
+}
+
+/* ANIMATED BACKGROUND */
+
+body::before{
+    content:'';
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:radial-gradient(circle,
+    rgba(139,92,246,0.20),
+    transparent 70%);
+    top:-250px;
+    left:-250px;
+    animation:float1 10s infinite alternate ease-in-out;
+}
+
+body::after{
+    content:'';
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:radial-gradient(circle,
+    rgba(56,189,248,0.15),
+    transparent 70%);
+    bottom:-250px;
+    right:-250px;
+    animation:float2 12s infinite alternate ease-in-out;
+}
+
+@keyframes float1{
+    from{
+        transform:translateY(0px);
+    }
+    to{
+        transform:translateY(40px);
+    }
+}
+
+@keyframes float2{
+    from{
+        transform:translateY(0px);
+    }
+    to{
+        transform:translateY(-40px);
+    }
+}
+
+/* LOGIN BOX */
+
+.login-container{
+    width:420px;
+    padding:42px 34px;
+    border-radius:32px;
+
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(22px);
+
+    border:1px solid var(--border);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,0.45),
+    inset 0 1px 1px rgba(255,255,255,0.05);
+
+    position:relative;
+    z-index:10;
+
+    overflow:hidden;
+}
+
+.login-container::before{
+    content:'';
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:rgba(255,255,255,0.03);
+    border-radius:50%;
+    top:-110px;
+    right:-90px;
+}
+
+/* LOGO */
+
+.logo{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.logo-icon{
+    width:82px;
+    height:82px;
+    border-radius:24px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:36px;
+
+    background:linear-gradient(
+        135deg,
+        var(--secondary),
+        var(--primary)
+    );
+
+    box-shadow:
+    0 15px 35px rgba(56,189,248,0.35);
+
+    margin-bottom:18px;
+}
+
+.logo h2{
+    font-size:34px;
+    font-weight:800;
+    margin-bottom:6px;
+
+    background:linear-gradient(
+        135deg,
+        #ffffff,
+        var(--primary)
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    color:var(--muted);
+    font-size:14px;
+    text-align:center;
+    line-height:1.6;
+}
+
+/* FORM */
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    margin-top:28px;
+}
+
+/* INPUT GROUP */
+
+.input-group{
+    position:relative;
+}
+
+.input-group input{
+    width:100%;
+    padding:16px 18px;
+
+    border:none;
+    outline:none;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.05);
+
+    color:white;
+    font-size:15px;
+
+    transition:0.3s;
+}
+
+.input-group input:focus{
+    border-color:rgba(56,189,248,0.6);
+
+    background:rgba(255,255,255,0.08);
+
+    box-shadow:
+    0 0 0 4px rgba(56,189,248,0.10);
+}
+
+.input-group input::placeholder{
+    color:#cbd5e1;
+}
+
+/* CAPTCHA */
+
+.captcha-box{
+    background:rgba(255,255,255,0.05);
+    padding:16px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+/* REMEMBER */
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:-5px;
+}
+
+.checkbox-container{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    color:#cbd5e1;
+}
+
+.checkbox-container input{
+    transform:scale(1.1);
+    accent-color:var(--primary);
+}
+
+.forgot{
+    color:var(--primary);
+    text-decoration:none;
+    font-size:13px;
+}
+
+.forgot:hover{
+    text-decoration:underline;
+}
+
+/* BUTTON */
+
+.login-btn{
+    margin-top:10px;
+    border:none;
+    border-radius:18px;
+
+    padding:16px;
+
+    font-size:16px;
+    font-weight:800;
+
+    cursor:pointer;
+
+    background:linear-gradient(
+        135deg,
+        var(--secondary),
+        var(--primary)
+    );
+
+    color:white;
+
+    transition:0.35s;
+
+    box-shadow:
+    0 12px 30px rgba(56,189,248,0.25);
+}
+
+.login-btn:hover{
+    transform:translateY(-4px);
+
+    box-shadow:
+    0 18px 40px rgba(56,189,248,0.35);
+}
+
+/* FOOTER */
+
+.footer{
+    margin-top:24px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+}
+
+.footer a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
+}
+
+.footer a:hover{
+    text-decoration:underline;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:500px){
+
+    .login-container{
+        width:92%;
+        padding:35px 24px;
+    }
+
+    .logo h2{
+        font-size:28px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- LOGO -->
+    <div class="logo">
+
+        <div class="logo-icon">
+            🏋️
+        </div>
+
+        <h2>FITMAX</h2>
+
+        <div class="subtitle">
+            Login and continue your fitness transformation journey.
+        </div>
+
+    </div>
+
+    <!-- FORM -->
+    <form action="{% url 'security:login' %}" method="POST">
+
+        {% csrf_token %}
+
+        {% if messages %}
+            <ul style="color:#ffbaba;margin-bottom:10px">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <!-- USERNAME -->
+        <div class="input-group">
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                value="{{ request.POST.username|default:'' }}"
+                required
+            >
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="input-group">
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+        </div>
+
+        <!-- CAPTCHA -->
+        <div class="captcha-box">
+            {{ form.captcha }}
+            {% if form.captcha.errors %}
+                <div style="color:#ffbaba;margin-top:8px">{{ form.captcha.errors.as_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- OPTIONS -->
+        <div class="options">
+
+            <div class="checkbox-container">
+                <input type="checkbox" id="remember" name="remember">
+                <label for="remember">Remember me</label>
+            </div>
+
+            <a href="{% url 'security:forgot_password' %}" class="forgot">
+                Forgot Password?
+            </a>
+
+        </div>
+
+        <!-- BUTTON -->
+        <button type="submit" class="login-btn">
+            Login to Dashboard
+        </button>
+
+    </form>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        Don’t have an account?
+        <a href="{% url 'security:register' %}">Create one</a>
+    </div>
+
+</div>
+
+</body>
+</html>

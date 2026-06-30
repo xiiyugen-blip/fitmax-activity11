@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Verify Code | FITMAX</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+:root{
+    --bg:#050816;
+    --primary:#38bdf8;
+    --secondary:#8b5cf6;
+    --glass:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.08);
+    --text:#ffffff;
+    --muted:#94a3b8;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    position:relative;
+
+    background:
+    radial-gradient(circle at top left,#8b5cf644,transparent 25%),
+    radial-gradient(circle at bottom right,#38bdf844,transparent 25%),
+    linear-gradient(135deg,#050816,#0f172a);
+}
+
+/* ANIMATED BACKGROUND */
+
+body::before{
+    content:'';
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:radial-gradient(circle,
+    rgba(139,92,246,0.20),
+    transparent 70%);
+    top:-250px;
+    left:-250px;
+    animation:float1 10s infinite alternate ease-in-out;
+}
+
+body::after{
+    content:'';
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:radial-gradient(circle,
+    rgba(56,189,248,0.15),
+    transparent 70%);
+    bottom:-250px;
+    right:-250px;
+    animation:float2 12s infinite alternate ease-in-out;
+}
+
+@keyframes float1{
+    from{transform:translateY(0px);}
+    to{transform:translateY(40px);}
+}
+
+@keyframes float2{
+    from{transform:translateY(0px);}
+    to{transform:translateY(-40px);}
+}
+
+/* CONTAINER */
+
+.container{
+    width:480px;
+    padding:42px 34px;
+    border-radius:32px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(22px);
+    border:1px solid var(--border);
+    box-shadow:0 20px 60px rgba(0,0,0,0.45),inset 0 1px 1px rgba(255,255,255,0.05);
+    position:relative;
+    z-index:10;
+    overflow:hidden;
+}
+
+.container::before{
+    content:'';
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:rgba(255,255,255,0.03);
+    border-radius:50%;
+    top:-110px;
+    right:-90px;
+}
+
+/* HEADER */
+
+.header{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom:28px;
+    text-align:center;
+}
+
+.icon{
+    width:70px;
+    height:70px;
+    border-radius:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:32px;
+    background:linear-gradient(135deg,var(--secondary),var(--primary));
+    box-shadow:0 15px 35px rgba(56,189,248,0.35);
+    margin-bottom:16px;
+}
+
+.header h2{
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:8px;
+    background:linear-gradient(135deg,#ffffff,var(--primary));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.header p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+}
+
+/* MESSAGES */
+
+.messages{
+    margin-bottom:20px;
+}
+
+.message{
+    padding:12px 16px;
+    border-radius:12px;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.message.success{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.4);
+    color:#86efac;
+}
+
+.message.error{
+    background:rgba(239,68,68,0.12);
+    border:1px solid rgba(239,68,68,0.4);
+    color:#fca5a5;
+}
+
+/* OTP INPUT */
+
+.otp-form{
+    margin-bottom:20px;
+}
+
+.otp-inputs{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.otp-input{
+    width:100%;
+    height:60px;
+    border:2px solid rgba(255,255,255,0.05);
+    border-radius:16px;
+    background:rgba(255,255,255,0.03);
+    color:var(--text);
+    font-size:28px;
+    font-weight:700;
+    text-align:center;
+    outline:none;
+    transition:0.3s;
+}
+
+.otp-input:focus{
+    border-color:var(--primary);
+    background:rgba(255,255,255,0.08);
+    box-shadow:0 0 0 4px rgba(56,189,248,0.1);
+}
+
+.otp-input:invalid{
+    border-color:rgba(239,68,68,0.4);
+}
+
+/* OTP TIMER */
+
+.otp-timer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.05);
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.timer-text{
+    color:var(--muted);
+    font-size:14px;
+}
+
+.timer-countdown{
+    font-family:'Courier New', monospace;
+    color:var(--primary);
+    font-weight:700;
+    font-size:16px;
+}
+
+.timer-expired{
+    color:#f87171;
+}
+
+/* BUTTON */
+
+.btn-verify{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,var(--secondary),var(--primary));
+    color:white;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+    transition:0.35s;
+    box-shadow:0 12px 30px rgba(56,189,248,0.25);
+}
+
+.btn-verify:hover{
+    transform:translateY(-4px);
+    box-shadow:0 18px 40px rgba(56,189,248,0.35);
+}
+
+.btn-verify:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+/* RESEND */
+
+.resend-section{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.05);
+}
+
+.resend-text{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.btn-resend{
+    padding:8px 16px;
+    border:1px solid var(--primary);
+    border-radius:12px;
+    background:transparent;
+    color:var(--primary);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn-resend:hover:not(:disabled){
+    background:rgba(56,189,248,0.1);
+}
+
+.btn-resend:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+
+/* FOOTER */
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.footer a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
+}
+
+.footer a:hover{
+    text-decoration:underline;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:500px){
+    .container{
+        width:92%;
+        padding:32px 24px;
+    }
+    
+    .header h2{
+        font-size:24px;
+    }
+    
+    .otp-inputs{
+        gap:8px;
+    }
+    
+    .otp-input{
+        height:50px;
+        font-size:24px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="icon">🔐</div>
+        <h2>Verify Code</h2>
+        <p>Enter the 6-digit code sent to your email</p>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- OTP FORM -->
+    <form method="POST" class="otp-form" id="otpForm">
+        {% csrf_token %}
+        
+        <div class="otp-inputs" id="otpInputs">
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+            <input type="text" name="otp" class="otp-input" maxlength="1" inputmode="numeric" placeholder="0" required>
+        </div>
+
+        <!-- TIMER -->
+        <div class="otp-timer">
+            <span class="timer-text">Code expires in:</span>
+            <span class="timer-countdown" id="timer">
+                {% if minutes > 0 or seconds > 0 %}
+                    {{ minutes }}:{% if seconds < 10 %}0{% endif %}{{ seconds }}
+                {% else %}
+                    Expired
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- VERIFY BUTTON -->
+        <button type="submit" class="btn-verify">Verify Code</button>
+    </form>
+
+    <!-- RESEND SECTION -->
+    <div class="resend-section">
+        <span class="resend-text">Didn't receive the code?</span>
+        <form method="GET" action="{% url 'security:resend_otp' %}" style="display:inline;">
+            <button type="submit" class="btn-resend" id="resendBtn" {% if minutes > 0 or seconds > 0 %}disabled{% endif %}>
+                Resend
+            </button>
+        </form>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <a href="{% url 'security:forgot_password' %}">← Back to email verification</a>
+    </div>
+
+</div>
+
+<script>
+// OTP Input Auto-advance
+document.querySelectorAll('.otp-input').forEach((input, index) => {
+    input.addEventListener('input', (e) => {
+        // Only allow numbers
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        
+        // Auto-focus to next input
+        if (e.target.value.length === 1 && index < 5) {
+            document.querySelectorAll('.otp-input')[index + 1].focus();
+        }
+    });
+    
+    // Backspace handling
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+            document.querySelectorAll('.otp-input')[index - 1].focus();
+        }
+    });
+});
+
+// Timer countdown
+{% if minutes > 0 or seconds > 0 %}
+let timeRemaining = {{ minutes }} * 60 + {{ seconds }};
+const timerElement = document.getElementById('timer');
+const resendBtn = document.getElementById('resendBtn');
+
+setInterval(() => {
+    timeRemaining--;
+    const mins = Math.floor(timeRemaining / 60);
+    const secs = timeRemaining % 60;
+    
+    if (timeRemaining <= 0) {
+        timerElement.textContent = 'Expired';
+        timerElement.classList.add('timer-expired');
+        resendBtn.disabled = false;
+    } else {
+        timerElement.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    }
+}, 1000);
+{% endif %}
+
+// Form submit - combine OTP digits
+document.getElementById('otpForm').addEventListener('submit', (e) => {
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const otp = Array.from(otpInputs).map(input => input.value).join('');
+    
+    if (otp.length !== 6) {
+        e.preventDefault();
+        alert('Please enter all 6 digits');
+    }
+});
+</script>
+
+</body>
+</html>
