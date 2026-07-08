@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Access denied</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;background:linear-gradient(180deg,#06101e 0%, #030915 100%);color:#fff;font-family:'Inter',sans-serif}
+    .container{max-width:760px;margin:0 auto;padding:48px 24px}
+    .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:32px;box-shadow:0 18px 55px rgba(2,6,23,0.3)}
+    .btn{display:inline-block;margin-top:18px;padding:12px 16px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);color:#041024;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Access denied</h1>
+      <p>You do not have permission to view this page. Only administrators can manage users.</p>
+      <a class="btn" href="{% url 'users:dashboard' %}">Back to dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

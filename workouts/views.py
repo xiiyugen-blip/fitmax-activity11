@@ -22,6 +22,47 @@ def _map_profile_goal_to_internal(goal_str):
     return 'bulking'
 
 
+def _get_user_workout_environment(request):
+    if not request.user.is_authenticated:
+        return None
+    try:
+        profile = getattr(request.user, 'user_profile', None)
+        env = profile.workout_location if profile else None
+    except Exception:
+        env = None
+    if env:
+        env = env.lower()
+    return env
+
+
+def _get_user_home_equipment(request):
+    if not request.user.is_authenticated:
+        return None
+    try:
+        profile = getattr(request.user, 'user_profile', None)
+        equipment = profile.home_equipment if profile else None
+    except Exception:
+        equipment = None
+    if equipment:
+        equipment = equipment.lower()
+    return equipment
+
+
+def _filter_workouts_by_environment(queryset, environment, equipment=None):
+    if environment == 'gym':
+        return queryset.filter(environment__in=['gym', 'both'])
+    if environment == 'home':
+        qs = queryset.filter(environment__in=['home', 'both'])
+        if equipment == 'dumbbells':
+            # Dumbbell users can also do bodyweight-only moves
+            qs = qs.filter(equipment__in=['none', 'dumbbells'])
+        else:
+            # Default to bodyweight-only if no equipment set
+            qs = qs.filter(equipment='none')
+        return qs
+    return queryset
+
+
 @ensure_csrf_cookie
 def programs(request):
     goal = request.GET.get('goal') or request.session.get('fitness_goal')
@@ -44,8 +85,11 @@ def programs(request):
     # ── SEARCH & FILTER ──────────────────────────────────────
     search_query = request.GET.get('q', '').strip()
     filter_type  = request.GET.get('workout_type', '')
+    user_env = _get_user_workout_environment(request)
+    user_equipment = _get_user_home_equipment(request)
 
     base_qs = WorkoutProgram.objects.filter(fitness_goal=goal)
+    base_qs = _filter_workouts_by_environment(base_qs, user_env, user_equipment)
     qs = base_qs
 
     if search_query:
@@ -92,6 +136,7 @@ def programs(request):
 
 def day_detail(request, goal, day):
     qs = WorkoutProgram.objects.filter(fitness_goal=goal, day_name=day)
+    qs = _filter_workouts_by_environment(qs, _get_user_workout_environment(request), _get_user_home_equipment(request))
     if not qs.exists():
         raise Http404('No exercises for this day/goal')
 
@@ -151,6 +196,7 @@ def complete_day(request):
         return JsonResponse({'error': 'missing_fields'}, status=400)
 
     workouts = WorkoutProgram.objects.filter(fitness_goal=goal, day_name=day_name)
+    workouts = _filter_workouts_by_environment(workouts, _get_user_workout_environment(request), _get_user_home_equipment(request))
     if not workouts.exists():
         return JsonResponse({'error': 'not_found'}, status=404)
 
@@ -199,11 +245,14 @@ def api_day(request, day):
         goal = 'bulking'
 
     qs = WorkoutProgram.objects.filter(fitness_goal=goal, day_name=day)
+    qs = _filter_workouts_by_environment(qs, _get_user_workout_environment(request), _get_user_home_equipment(request))
     items = []
     for ex in qs.order_by('id'):
         items.append({
             'id': ex.id,
             'exercise_name': ex.exercise_name,
+            'environment': ex.environment,
+            'equipment': ex.equipment,
             'sets': ex.sets,
             'reps': ex.reps,
             'rest_time': ex.rest_time,
@@ -247,10 +296,17 @@ def api_workout_programs(request):
         queryset = WorkoutProgram.objects.all()
         fitness_goal = request.query_params.get('fitness_goal')
         day_name = request.query_params.get('day_name')
+        environment = request.query_params.get('environment')
         if fitness_goal:
             queryset = queryset.filter(fitness_goal=fitness_goal)
         if day_name:
             queryset = queryset.filter(day_name=day_name)
+        if environment in ['gym', 'home']:
+            queryset = queryset.filter(environment=environment)
+        elif request.user.is_authenticated:
+            user_env = _get_user_workout_environment(request)
+            user_equipment = _get_user_home_equipment(request)
+            queryset = _filter_workouts_by_environment(queryset, user_env, user_equipment)
         serializer = WorkoutProgramSerializer(queryset, many=True)
         return Response(serializer.data)
 

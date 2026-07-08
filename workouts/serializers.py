@@ -23,6 +23,7 @@ class WorkoutProgramSerializer(serializers.ModelSerializer):
             'day_name_display',
             'workout_type',
             'workout_type_display',
+            'environment',
             'exercise_name',
             'sets',
             'reps',

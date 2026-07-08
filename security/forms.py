@@ -12,16 +12,23 @@ class LoginForm(forms.Form):
 
 
 class RegisterForm(forms.Form):
+    first_name = forms.CharField(max_length=30, required=False)
+    last_name = forms.CharField(max_length=150, required=False)
     username = forms.CharField(max_length=150)
     email = forms.EmailField()
     password1 = forms.CharField(label='Password', widget=forms.PasswordInput)
     password2 = forms.CharField(label='Confirm Password', widget=forms.PasswordInput)
-    age = forms.IntegerField(min_value=1, max_value=120)
-    gender = forms.ChoiceField(choices=UserProfile.GENDER_CHOICES)
-    height_cm = forms.FloatField(min_value=1, max_value=300)
-    weight_kg = forms.FloatField(min_value=1, max_value=500)
-    fitness_goal = forms.ChoiceField(choices=UserProfile.FITNESS_GOAL_CHOICES)
-    fitness_level = forms.ChoiceField(choices=UserProfile.FITNESS_LEVEL_CHOICES)
+    profile_picture = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png'}),
+        label='Profile Picture',
+    )
+    age = forms.IntegerField(min_value=1, max_value=120, required=False)
+    gender = forms.ChoiceField(choices=UserProfile.GENDER_CHOICES, required=False)
+    height_cm = forms.FloatField(min_value=1, max_value=300, required=False)
+    weight_kg = forms.FloatField(min_value=1, max_value=500, required=False)
+    fitness_goal = forms.ChoiceField(choices=UserProfile.FITNESS_GOAL_CHOICES, required=False)
+    fitness_level = forms.ChoiceField(choices=UserProfile.FITNESS_LEVEL_CHOICES, required=False)
 
     def clean_username(self):
         username = self.cleaned_data.get('username')

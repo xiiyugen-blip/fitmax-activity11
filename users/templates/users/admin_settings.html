@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#06101e 0%, #030915 100%);color:#fff;font-family:'Inter',sans-serif}
+    .container{max-width:1360px;margin:0 auto;padding:28px}
+    .page-header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#0ea5e9 100%);border:1px solid rgba(255,255,255,0.14);border-radius:24px;padding:30px 32px;margin-bottom:20px;box-shadow:0 18px 45px rgba(2,6,23,0.28)}
+    .page-header h1{font-size:28px;margin:0 0 8px;font-weight:800}
+    .page-header p{color:rgba(255,255,255,0.86);margin:0;line-height:1.6}
+    .btn, button, .button{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:transform .15s ease,background-color .2s ease}
+    .btn:hover, button:hover, .button:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);color:#041024}
+    .btn-secondary{background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.1)}
+    .card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:20px;box-shadow:0 16px 45px rgba(2,6,23,0.28);margin-bottom:18px}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .metric-card{background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+    .metric-title{font-size:12px;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.08em}
+    .metric-value{font-size:32px;font-weight:800;color:#fff}
+    .metric-label{font-size:13px;color:#cbd5e1}
+    .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:12px;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em}
+    .field input, .field select{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,23,42,0.76);color:#fff}
+    .table-wrapper{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:920px}
+    th, td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left;vertical-align:middle}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
+    .user-cell{display:flex;align-items:center;gap:10px}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#38bdf8);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(37,99,235,0.17);color:#bfdbfe}
+    .pill.inactive{background:rgba(248,113,113,0.15);color:#fecaca}
+    .muted{color:#94a3b8}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .action-button{padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#f8fafc;text-decoration:none;cursor:pointer}
+    .delete-button{background:rgba(248,113,113,0.16);color:#fecaca;border-color:rgba(248,113,113,0.3)}
+    .empty{padding:24px;text-align:center;color:#94a3b8}
+    .modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:1000;align-items:center;justify-content:center;padding:24px}
+    .modal.open{display:flex}
+    .modal-card{background:#0b1324;border:1px solid rgba(255,255,255,0.12);border-radius:22px;padding:24px;width:min(900px,100%);max-height:90vh;overflow:auto}
+    .modal-card .modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .modal-card .modal-header h2{margin:0;font-size:22px}
+    .modal-card .modal-header .muted{margin:0}
+    .field input, .field select{min-height:44px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .grid .field{margin-bottom:8px}
+    .message{padding:12px 14px;border-radius:14px;margin-bottom:14px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.28);color:#e0f2fe}
+    .message.error{background:rgba(248,113,113,0.15);border-color:rgba(248,113,113,0.25);color:#fecaca}
+    .pagination{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap}
+    .pagination a, .pagination span{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);color:#f8fafc;text-decoration:none}
+    .pagination .current{background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);color:#041024;border-color:transparent}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}} 
+  </style>
+</head>
+<body>
+  {% include 'partials/sidebar.html' %}
+  <div class="main">
+    <div class="container">
+      <div class="page-header">
+        <h1>Admin Settings</h1>
+        <p>Manage registered users, review their profiles, and update their account access safely.</p>
+      </div>
+
+      <div class="card metrics-grid">
+        <div class="metric-card">
+          <div class="metric-title">Total users</div>
+          <div class="metric-value">{{ total_users }}</div>
+          <div class="metric-label">All registered accounts</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Active accounts</div>
+          <div class="metric-value">{{ active_users }}</div>
+          <div class="metric-label">Currently active</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Inactive accounts</div>
+          <div class="metric-value">{{ inactive_users }}</div>
+          <div class="metric-label">Disabled or inactive</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Admin users</div>
+          <div class="metric-value">{{ admin_users }}</div>
+          <div class="metric-label">Users with admin access</div>
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="message{% if message.tags == 'error' %} error{% endif %}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2 style="margin:0 0 6px">User Management</h2>
+            <div class="muted">Search, filter, and manage accounts from one place.</div>
+          </div>
+          <a class="btn btn-secondary" href="{% url 'users:dashboard' %}">← Back to dashboard</a>
+        </div>
+
+        <form method="get">
+          <div class="filters">
+            <div class="field">
+              <label>Search</label>
+              <input type="text" name="q" value="{{ search_query }}" placeholder="Name, email or username">
+            </div>
+            <div class="field">
+              <label>Role</label>
+              <select name="role">
+                <option value="">All roles</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="user" {% if role_filter == 'user' %}selected{% endif %}>User</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Location</label>
+              <select name="location">
+                <option value="">All locations</option>
+                {% for value,label in location_choices %}
+                  <option value="{{ value }}" {% if location_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Fitness Goal</label>
+              <select name="goal">
+                <option value="">All goals</option>
+                {% for value,label in goal_choices %}
+                  <option value="{{ value }}" {% if goal_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select name="status">
+                <option value="">All statuses</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Sort</label>
+              <select name="sort">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest</option>
+                <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+                <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>Name (Z–A)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit">Apply Filters</button>
+            <a class="btn btn-secondary" href="{% url 'users:admin_settings' %}">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <form method="post" id="bulk-delete-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_selected">
+          <input type="hidden" name="q" value="{{ search_query }}">
+          <input type="hidden" name="role" value="{{ role_filter }}">
+          <input type="hidden" name="location" value="{{ location_filter }}">
+          <input type="hidden" name="goal" value="{{ goal_filter }}">
+          <input type="hidden" name="status" value="{{ status_filter }}">
+          <input type="hidden" name="sort" value="{{ sort_by }}">
+          <input type="hidden" name="page" value="{{ page_obj.number }}">
+          <div class="bulk-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+            <button class="btn btn-primary" type="submit" id="bulk-delete-button" disabled>Delete accounts</button>
+            <span id="selected-count" class="muted">Selected: 0 accounts</span>
+            <span class="bulk-label muted">Check boxes to enable the delete button.</span>
+          </div>
+          <div class="table-wrapper">
+            {% if users %}
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="select-all"></th>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Goal</th>
+                  <th>Location</th>
+                  <th>Registered</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+            <tbody>
+              {% for user in users %}
+              <tr>
+                <td><input type="checkbox" name="selected_user_ids" value="{{ user.id }}" class="row-checkbox"></td>
+                <td>
+                  <div class="user-cell">
+                    <div class="avatar">{{ user.first_name|first|default:user.username|first|upper }}</div>
+                    <div>
+                      <div>{{ user.get_full_name|default:user.username }}</div>
+                      <div class="muted">{{ user.username }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.username }}</td>
+                <td>{% if user.is_staff or user.is_superuser %}Admin{% else %}User{% endif %}</td>
+                <td>{{ user.user_profile.fitness_goal|default:'—' }}</td>
+                <td>{{ user.user_profile.workout_location|default:'—' }}</td>
+                <td>{{ user.date_joined|date:'M d, Y' }}</td>
+                <td>{% if user.is_active %}<span class="pill">Active</span>{% else %}<span class="pill inactive">Inactive</span>{% endif %}</td>
+                <td>
+                  <div class="actions">
+                    <a href="{% url 'users:admin_settings' %}?view_user_id={{ user.id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if location_filter %}&location={{ location_filter }}{% endif %}{% if goal_filter %}&goal={{ goal_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="action-button"><i class="ti ti-eye"></i> View</a>
+                    <a href="{% url 'users:admin_settings' %}?edit_user_id={{ user.id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if location_filter %}&location={{ location_filter }}{% endif %}{% if goal_filter %}&goal={{ goal_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="action-button"><i class="ti ti-edit"></i> Edit</a>
+                    <button type="button" class="action-button delete-button" data-user-id="{{ user.id }}" data-user-name="{{ user.get_full_name|default:user.username }}"><i class="ti ti-trash"></i> Delete</button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+            <div class="empty">No registered users found.</div>
+          {% endif %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+          {% if page_obj.has_previous %}
+            <a href="{% url 'users:admin_settings' %}?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if location_filter %}&location={{ location_filter }}{% endif %}{% if goal_filter %}&goal={{ goal_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">Previous</a>
+          {% endif %}
+          <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="{% url 'users:admin_settings' %}?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if location_filter %}&location={{ location_filter }}{% endif %}{% if goal_filter %}&goal={{ goal_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">Next</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </form>
+      </div>
+    </div>
+  </div>
+
+  {% if show_view_modal and selected_user %}
+  <div class="modal open">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">
+        <div>
+          <h2 style="margin:0">{{ selected_user.get_full_name|default:selected_user.username }}</h2>
+          <div class="muted">Read-only profile overview</div>
+        </div>
+        <a class="btn btn-secondary" href="{% url 'users:admin_settings' %}">Close</a>
+      </div>
+      <div class="grid">
+        <div class="field"><label>Full name</label><input value="{{ selected_user.get_full_name|default:'—' }}" readonly></div>
+        <div class="field"><label>Username</label><input value="{{ selected_user.username|default:'—' }}" readonly></div>
+        <div class="field"><label>Email</label><input value="{{ selected_user.email|default:'—' }}" readonly></div>
+        <div class="field"><label>Role</label><input value="{% if selected_user.is_staff or selected_user.is_superuser %}Admin{% else %}User{% endif %}" readonly></div>
+        <div class="field"><label>Fitness goal</label><input value="{{ selected_profile.fitness_goal|default:'—' }}" readonly></div>
+        <div class="field"><label>Workout location</label><input value="{{ selected_profile.workout_location|default:'—' }}" readonly></div>
+        <div class="field"><label>Height</label><input value="{{ selected_profile.height_cm|default:'—' }}" readonly></div>
+        <div class="field"><label>Weight</label><input value="{{ selected_profile.weight_kg|default:'—' }}" readonly></div>
+        <div class="field"><label>Age</label><input value="{{ selected_profile.age|default:'—' }}" readonly></div>
+        <div class="field"><label>Gender</label><input value="{{ selected_profile.gender|default:'—' }}" readonly></div>
+        <div class="field"><label>Account created</label><input value="{{ selected_user.date_joined|date:'M d, Y H:i' }}" readonly></div>
+        <div class="field"><label>Last login</label><input value="{{ selected_user.last_login|default:'—' }}" readonly></div>
+        <div class="field"><label>Workout progress</label><input value="{{ workout_progress_count }} completed workout entries" readonly></div>
+        <div class="field"><label>Completed workout days</label><input value="{{ completed_workout_days }} days" readonly></div>
+        <div class="field"><label>Current workout plan</label><input value="{{ selected_workout_profile.get_plan|default:'—' }}" readonly></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if show_edit_modal and selected_user %}
+  <div class="modal open">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Edit user</h2>
+          <div class="muted">Update account details and access permissions.</div>
+        </div>
+        <a class="btn btn-secondary" href="{% url 'users:admin_settings' %}">Close</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="edit_user">
+        <input type="hidden" name="user_id" value="{{ selected_user.id }}">
+        <input type="hidden" name="q" value="{{ search_query }}">
+        <input type="hidden" name="role" value="{{ role_filter }}">
+        <input type="hidden" name="location" value="{{ location_filter }}">
+        <input type="hidden" name="goal" value="{{ goal_filter }}">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
+        <div class="grid">
+          <div class="field"><label>Full Name</label>{{ edit_form.first_name }}</div>
+          <div class="field"><label>Last Name</label>{{ edit_form.last_name }}</div>
+          <div class="field"><label>Username</label>{{ edit_form.username }}</div>
+          <div class="field"><label>Email</label>{{ edit_form.email }}</div>
+          <div class="field"><label>Role</label>{{ edit_form.is_staff }}</div>
+          <div class="field"><label>Fitness Goal</label>{{ edit_form.fitness_goal }}</div>
+          <div class="field"><label>Workout Location</label>{{ edit_form.workout_location }}</div>
+          <div class="field"><label>Age</label>{{ edit_form.age }}</div>
+          <div class="field"><label>Gender</label>{{ edit_form.gender }}</div>
+          <div class="field"><label>Height (cm)</label>{{ edit_form.height_cm }}</div>
+          <div class="field"><label>Weight (kg)</label>{{ edit_form.weight_kg }}</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+          <a class="btn btn-secondary" href="{% url 'users:admin_settings' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="delete-confirm-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Confirm delete</h2>
+          <div class="muted">This action cannot be undone.</div>
+        </div>
+      </div>
+      <p style="margin:0 0 24px;color:#e2e8f0">Are you sure you want to permanently delete <strong id="delete-user-name">this user</strong>?</p>
+      <form method="post" id="delete-user-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_user">
+        <input type="hidden" name="user_id" id="delete-user-id" value="">
+        <input type="hidden" name="q" value="{{ search_query }}">
+        <input type="hidden" name="role" value="{{ role_filter }}">
+        <input type="hidden" name="location" value="{{ location_filter }}">
+        <input type="hidden" name="goal" value="{{ goal_filter }}">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary" style="background:rgba(248,113,113,0.95);color:#fff">Delete</button>
+          <button type="button" class="btn btn-secondary" id="cancel-delete">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  document.querySelectorAll('.delete-button').forEach(function(button) {
+    button.addEventListener('click', function() {
+      var modal = document.getElementById('delete-confirm-modal');
+      var userId = button.getAttribute('data-user-id');
+      var userName = button.getAttribute('data-user-name');
+      document.getElementById('delete-user-id').value = userId;
+      document.getElementById('delete-user-name').innerText = userName;
+      modal.classList.add('open');
+    });
+  });
+
+  var cancelDelete = document.getElementById('cancel-delete');
+  if (cancelDelete) {
+    cancelDelete.addEventListener('click', function() {
+      document.getElementById('delete-confirm-modal').classList.remove('open');
+    });
+  }
+
+  var selectAllCheckbox = document.getElementById('select-all');
+  var rowCheckboxes = document.querySelectorAll('.row-checkbox');
+  var bulkDeleteButton = document.getElementById('bulk-delete-button');
+  var selectedCountLabel = document.getElementById('selected-count');
+
+  function updateBulkDeleteState() {
+    var checkedCount = Array.from(rowCheckboxes).filter(function(input) {
+      return input.checked;
+    }).length;
+    if (bulkDeleteButton) {
+      bulkDeleteButton.disabled = checkedCount === 0;
+    }
+    if (selectedCountLabel) {
+      selectedCountLabel.innerText = 'Selected: ' + checkedCount + ' account' + (checkedCount === 1 ? '' : 's');
+    }
+  }
+
+  if (selectAllCheckbox) {
+    selectAllCheckbox.addEventListener('change', function() {
+      rowCheckboxes.forEach(function(input) {
+        input.checked = selectAllCheckbox.checked;
+      });
+      updateBulkDeleteState();
+    });
+  }
+
+  rowCheckboxes.forEach(function(input) {
+    input.addEventListener('change', function() {
+      if (!input.checked && selectAllCheckbox) {
+        selectAllCheckbox.checked = false;
+      }
+      updateBulkDeleteState();
+    });
+  });
+
+  updateBulkDeleteState();
+</script>
+</body>
+</html>

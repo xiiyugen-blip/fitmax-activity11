@@ -10,4 +10,5 @@ urlpatterns = [
     path('save/', views.save_record, name='save'),
     path('<int:pk>/edit/', views.save_record, name='edit'),
     path('<int:pk>/delete/', views.delete_record, name='delete'),
+    path('food-suggestions/', views.food_name_suggestions, name='food_suggestions'),
 ]

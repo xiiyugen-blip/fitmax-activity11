@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% load static %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -21,103 +22,73 @@
     --bg:#050816;
     --primary:#38bdf8;
     --secondary:#8b5cf6;
-    --glass:rgba(255,255,255,0.06);
-    --border:rgba(255,255,255,0.08);
     --text:#ffffff;
     --muted:#94a3b8;
+    --field-bg:rgba(255,255,255,0.06);
+    --field-border:rgba(255,255,255,0.08);
+}
+
+html, body{
+    height:100%;
+    overflow:hidden;
 }
 
 body{
-    min-height:100vh;
     display:flex;
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* LEFT: GYM IMAGE PANEL */
+
+.login-image-panel{
+    position:relative;
+    flex:1.1;
+    min-width:0;
+
+    background-image:
+        linear-gradient(to top, rgba(5,8,22,0.96) 0%, rgba(5,8,22,0.55) 45%, rgba(5,8,22,0.25) 70%, rgba(5,8,22,0.35) 100%),
+        url('{% static "images/gym-hero.jpg" %}');
+    background-size:cover;
+    background-position:center;
+
+    display:flex;
+    align-items:flex-end;
+    padding:64px;
+}
+
+.hero-text h1{
+    font-size:44px;
+    font-weight:800;
+    line-height:1.15;
+    letter-spacing:-0.02em;
+    color:#fff;
+}
+
+.hero-text h1 .accent{
+    background:linear-gradient(135deg, var(--secondary), var(--primary));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* RIGHT: FORM PANEL */
+
+.login-panel{
+    flex:1;
+    display:flex;
+    flex-direction:column;
     justify-content:center;
     align-items:center;
-    overflow:hidden;
-    position:relative;
-
+    padding:40px;
     background:
-    radial-gradient(circle at top left,#8b5cf644,transparent 25%),
-    radial-gradient(circle at bottom right,#38bdf844,transparent 25%),
-    linear-gradient(135deg,#050816,#0f172a);
+        radial-gradient(circle at top right, rgba(139,92,246,0.15), transparent 40%),
+        rgba(10,18,42,0.98);
+    overflow-y:auto;
 }
 
-/* ANIMATED BACKGROUND */
-
-body::before{
-    content:'';
-    position:absolute;
-    width:700px;
-    height:700px;
-    background:radial-gradient(circle,
-    rgba(139,92,246,0.20),
-    transparent 70%);
-    top:-250px;
-    left:-250px;
-    animation:float1 10s infinite alternate ease-in-out;
-}
-
-body::after{
-    content:'';
-    position:absolute;
-    width:700px;
-    height:700px;
-    background:radial-gradient(circle,
-    rgba(56,189,248,0.15),
-    transparent 70%);
-    bottom:-250px;
-    right:-250px;
-    animation:float2 12s infinite alternate ease-in-out;
-}
-
-@keyframes float1{
-    from{
-        transform:translateY(0px);
-    }
-    to{
-        transform:translateY(40px);
-    }
-}
-
-@keyframes float2{
-    from{
-        transform:translateY(0px);
-    }
-    to{
-        transform:translateY(-40px);
-    }
-}
-
-/* LOGIN BOX */
-
-.login-container{
-    width:420px;
-    padding:42px 34px;
-    border-radius:32px;
-
-    background:rgba(255,255,255,0.05);
-    backdrop-filter:blur(22px);
-
-    border:1px solid var(--border);
-
-    box-shadow:
-    0 20px 60px rgba(0,0,0,0.45),
-    inset 0 1px 1px rgba(255,255,255,0.05);
-
-    position:relative;
-    z-index:10;
-
-    overflow:hidden;
-}
-
-.login-container::before{
-    content:'';
-    position:absolute;
-    width:220px;
-    height:220px;
-    background:rgba(255,255,255,0.03);
-    border-radius:50%;
-    top:-110px;
-    right:-90px;
+.login-form-wrap{
+    width:100%;
+    max-width:400px;
 }
 
 /* LOGO */
@@ -126,43 +97,32 @@ body::after{
     display:flex;
     flex-direction:column;
     align-items:center;
-    margin-bottom:30px;
+    margin-bottom:24px;
 }
 
 .logo-icon{
-    width:82px;
-    height:82px;
-    border-radius:24px;
-
+    width:110px;
+    height:110px;
     display:flex;
     justify-content:center;
     align-items:center;
+    margin-bottom:14px;
+}
 
-    font-size:36px;
-
-    background:linear-gradient(
-        135deg,
-        var(--secondary),
-        var(--primary)
-    );
-
-    box-shadow:
-    0 15px 35px rgba(56,189,248,0.35);
-
-    margin-bottom:18px;
+.logo-icon img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:contain;
 }
 
 .logo h2{
-    font-size:34px;
+    font-size:32px;
     font-weight:800;
     margin-bottom:6px;
+    letter-spacing:-0.02em;
 
-    background:linear-gradient(
-        135deg,
-        #ffffff,
-        var(--primary)
-    );
-
+    background:linear-gradient(135deg, #ffffff, var(--primary));
     -webkit-background-clip:text;
     -webkit-text-fill-color:transparent;
 }
@@ -179,8 +139,15 @@ body::after{
 form{
     display:flex;
     flex-direction:column;
-    gap:18px;
-    margin-top:28px;
+    gap:16px;
+    margin-top:26px;
+}
+
+.messages{
+    color:#ffbaba;
+    font-size:13.5px;
+    list-style:none;
+    margin-bottom:-6px;
 }
 
 /* INPUT GROUP */
@@ -191,118 +158,165 @@ form{
 
 .input-group input{
     width:100%;
-    padding:16px 18px;
+    padding:15px 18px;
 
     border:none;
     outline:none;
+    border-radius:14px;
 
-    border-radius:18px;
-
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.05);
+    background:var(--field-bg);
+    border:1px solid var(--field-border);
 
     color:white;
-    font-size:15px;
+    font-size:14.5px;
 
-    transition:0.3s;
+    transition:0.2s;
 }
 
 .input-group input:focus{
     border-color:rgba(56,189,248,0.6);
-
     background:rgba(255,255,255,0.08);
-
-    box-shadow:
-    0 0 0 4px rgba(56,189,248,0.10);
+    box-shadow:0 0 0 4px rgba(56,189,248,0.10);
 }
 
 .input-group input::placeholder{
-    color:#cbd5e1;
+    color:#8b93a7;
 }
 
-/* CAPTCHA */
+.password-field{
+    position:relative;
+    display:flex;
+    align-items:center;
+}
+
+.password-field input{
+    padding-right:48px;
+}
+
+.password-toggle{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    border:none;
+    background:transparent;
+    color:#94a3b8;
+    cursor:pointer;
+    padding:4px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.password-toggle:hover{ color:#fff; }
+
+/* CAPTCHA — keep django-simple-captcha widget, restyle its output */
 
 .captcha-box{
-    background:rgba(255,255,255,0.05);
-    padding:16px;
-    border-radius:18px;
-    border:1px solid rgba(255,255,255,0.05);
+    background:var(--field-bg);
+    padding:14px;
+    border-radius:14px;
+    border:1px solid var(--field-border);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
 }
 
-/* REMEMBER */
+.captcha-box img{
+    border-radius:8px;
+    display:block;
+}
+
+.captcha-box input[type="text"]{
+    flex:1;
+    min-width:120px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid var(--field-border);
+    border-radius:10px;
+    padding:12px 14px;
+    color:white;
+    font-size:14px;
+    outline:none;
+}
+
+.captcha-box input[type="text"]:focus{
+    border-color:rgba(56,189,248,0.6);
+}
+
+.captcha-error{
+    color:#ffbaba;
+    font-size:12.5px;
+    margin-top:8px;
+    width:100%;
+}
+
+/* REMEMBER / FORGOT */
 
 .options{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-top:-5px;
+    margin-top:-4px;
 }
 
 .checkbox-container{
     display:flex;
     align-items:center;
-    gap:10px;
-    font-size:14px;
+    gap:9px;
+    font-size:13.5px;
     color:#cbd5e1;
+    cursor:pointer;
 }
 
 .checkbox-container input{
-    transform:scale(1.1);
+    transform:scale(1.05);
     accent-color:var(--primary);
+    cursor:pointer;
 }
 
 .forgot{
     color:var(--primary);
     text-decoration:none;
     font-size:13px;
+    font-weight:500;
 }
 
-.forgot:hover{
-    text-decoration:underline;
-}
+.forgot:hover{ text-decoration:underline; }
 
 /* BUTTON */
 
 .login-btn{
-    margin-top:10px;
+    margin-top:6px;
     border:none;
-    border-radius:18px;
-
+    border-radius:14px;
     padding:16px;
-
-    font-size:16px;
-    font-weight:800;
-
+    font-size:15.5px;
+    font-weight:700;
     cursor:pointer;
+    font-family:inherit;
 
-    background:linear-gradient(
-        135deg,
-        var(--secondary),
-        var(--primary)
-    );
-
+    background:linear-gradient(135deg, var(--secondary), var(--primary));
     color:white;
 
-    transition:0.35s;
-
-    box-shadow:
-    0 12px 30px rgba(56,189,248,0.25);
+    transition:0.3s;
+    box-shadow:0 12px 30px -8px rgba(56,189,248,0.4);
 }
 
 .login-btn:hover{
-    transform:translateY(-4px);
-
-    box-shadow:
-    0 18px 40px rgba(56,189,248,0.35);
+    transform:translateY(-2px);
+    box-shadow:0 16px 36px -8px rgba(56,189,248,0.5);
 }
+
+.login-btn:active{ transform:translateY(0); }
 
 /* FOOTER */
 
 .footer{
-    margin-top:24px;
+    margin-top:22px;
     text-align:center;
     color:var(--muted);
-    font-size:14px;
+    font-size:13.5px;
 }
 
 .footer a{
@@ -311,23 +325,25 @@ form{
     font-weight:600;
 }
 
-.footer a:hover{
-    text-decoration:underline;
-}
+.footer a:hover{ text-decoration:underline; }
 
 /* RESPONSIVE */
 
-@media(max-width:500px){
-
-    .login-container{
-        width:92%;
-        padding:35px 24px;
+@media(max-width:900px){
+    html, body{ height:auto; overflow:auto; }
+    body{ flex-direction:column; }
+    .login-image-panel{
+        min-height:260px;
+        padding:32px;
+        align-items:center;
     }
+    .hero-text h1{ font-size:30px; text-align:center; }
+    .login-panel{ padding:36px 24px; }
+}
 
-    .logo h2{
-        font-size:28px;
-    }
-
+@media(max-width:480px){
+    .logo-icon{ width:88px; height:88px; }
+    .logo h2{ font-size:26px; }
 }
 
 </style>
@@ -335,93 +351,99 @@ form{
 
 <body>
 
-<div class="login-container">
-
-    <!-- LOGO -->
-    <div class="logo">
-
-        <div class="logo-icon">
-            🏋️
-        </div>
-
-        <h2>FITMAX</h2>
-
-        <div class="subtitle">
-            Login and continue your fitness transformation journey.
-        </div>
-
+<div class="login-image-panel">
+    <div class="hero-text">
+        <h1>Transform your body.<br><span class="accent">Transform your life.</span></h1>
     </div>
+</div>
 
-    <!-- FORM -->
-    <form action="{% url 'security:login' %}" method="POST">
-
-        {% csrf_token %}
-
-        {% if messages %}
-            <ul style="color:#ffbaba;margin-bottom:10px">
-                {% for message in messages %}
-                    <li>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        <!-- USERNAME -->
-        <div class="input-group">
-            <input
-                type="text"
-                name="username"
-                placeholder="Enter your username"
-                value="{{ request.POST.username|default:'' }}"
-                required
-            >
-        </div>
-
-        <!-- PASSWORD -->
-        <div class="input-group">
-            <input
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                required
-            >
-        </div>
-
-        <!-- CAPTCHA -->
-        <div class="captcha-box">
-            {{ form.captcha }}
-            {% if form.captcha.errors %}
-                <div style="color:#ffbaba;margin-top:8px">{{ form.captcha.errors.as_text }}</div>
-            {% endif %}
-        </div>
-
-        <!-- OPTIONS -->
-        <div class="options">
-
-            <div class="checkbox-container">
-                <input type="checkbox" id="remember" name="remember">
-                <label for="remember">Remember me</label>
+<div class="login-panel">
+    <div class="login-form-wrap">
+        <div class="logo">
+            <div class="logo-icon">
+                <img src="{% static 'images/fitmax-logo.png' %}" alt="FitMax logo">
             </div>
 
-            <a href="{% url 'security:forgot_password' %}" class="forgot">
-                Forgot Password?
-            </a>
+            <h2>FITMAX</h2>
 
+            <div class="subtitle">
+                Login and continue your fitness transformation journey.
+            </div>
         </div>
 
-        <!-- BUTTON -->
-        <button type="submit" class="login-btn">
-            Login to Dashboard
-        </button>
+        <!-- FORM -->
+        <form action="{% url 'security:login' %}" method="POST">
+            {% csrf_token %}
 
-    </form>
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
 
-    <!-- FOOTER -->
-    <div class="footer">
-        Don’t have an account?
-        <a href="{% url 'security:register' %}">Create one</a>
+            <!-- USERNAME -->
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Enter your username" value="{{ request.POST.username|default:'' }}" required>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="input-group password-field">
+                <input type="password" name="password" placeholder="Enter your password" required>
+                <button type="button" class="password-toggle" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+
+            <!-- CAPTCHA -->
+            <div class="captcha-box">
+                {{ form.captcha }}
+                {% if form.captcha.errors %}
+                    <div class="captcha-error">{{ form.captcha.errors.as_text }}</div>
+                {% endif %}
+            </div>
+
+            <!-- OPTIONS -->
+            <div class="options">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="remember" name="remember">
+                    Remember me
+                </label>
+                <a href="{% url 'security:forgot_password' %}" class="forgot">Forgot Password?</a>
+            </div>
+
+            <!-- BUTTON -->
+            <button type="submit" class="login-btn">Login to Dashboard</button>
+        </form>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Don't have an account? <a href="{% url 'security:register' %}">Create one</a>
+        </div>
     </div>
-
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="password"]').forEach((input) => {
+        const wrapper = input.closest('.password-field');
+        if (!wrapper) return;
+        const button = wrapper.querySelector('.password-toggle');
+        if (!button || button.dataset.bound === 'true') return;
+        button.dataset.bound = 'true';
+
+        button.addEventListener('click', () => {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            button.innerHTML = isHidden
+                ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a18.8 18.8 0 0 1-4.3 5.2"/><path d="M6.7 6.7A18.7 18.7 0 0 0 2 12s3.5 6 10 6a10.9 10.9 0 0 0 3.3-.5"/></svg>'
+                : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        });
+    });
+});
+</script>
 
 </body>
 </html>

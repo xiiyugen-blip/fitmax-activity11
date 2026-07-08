@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import redirect
+from django.conf import settings
+from django.conf.urls.static import static
 from workouts import views as workouts_views
 from users import views as users_views
 
@@ -29,3 +31,6 @@ urlpatterns = [
     path('api/members/',            users_views.api_user_profiles,            name='api-members'),
     path('api/members/<int:pk>/',   users_views.api_user_profile_detail,      name='api-member-detail'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

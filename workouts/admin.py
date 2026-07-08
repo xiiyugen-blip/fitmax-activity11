@@ -5,8 +5,8 @@ from .models import ExerciseProgress
 
 @admin.register(WorkoutProgram)
 class WorkoutProgramAdmin(admin.ModelAdmin):
-    list_display = ('exercise_name', 'fitness_goal', 'day_name', 'workout_type', 'sets', 'reps')
-    list_filter = ('fitness_goal', 'day_name', 'workout_type')
+    list_display = ('exercise_name', 'fitness_goal', 'environment', 'day_name', 'workout_type', 'sets', 'reps')
+    list_filter = ('fitness_goal', 'environment', 'day_name', 'workout_type')
     search_fields = ('exercise_name', 'exercise_description')
 
 

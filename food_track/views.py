@@ -21,6 +21,42 @@ def get_calorie_target(goal):
 	return 2200
 
 
+PROTEIN_LOOKUP = {
+	'chicken': 31.0,
+	'chicken breast': 31.0,
+	'egg': 13.0,
+	'beef': 26.0,
+	'salmon': 20.0,
+	'tofu': 8.0,
+	'lentil': 9.0,
+	'beans': 9.0,
+	'rice': 2.7,
+	'milk': 3.4,
+	'cheese': 25.0,
+	'yogurt': 10.0,
+}
+
+DEFAULT_PROTEIN_PER_100G = 10.0
+DEFAULT_PROTEIN_CALORIE_RATIO = 0.20
+
+
+def estimate_protein(name, calories, weight_val):
+	"""Estimate protein (g) for a food entry from its name, weight, and calories."""
+	name_l = (name or '').lower()
+	matched_pp100 = None
+	for key, val in PROTEIN_LOOKUP.items():
+		if key in name_l:
+			matched_pp100 = val
+			break
+
+	if weight_val:
+		pp100 = matched_pp100 if matched_pp100 is not None else DEFAULT_PROTEIN_PER_100G
+		return round(weight_val * (pp100 / 100.0), 1)
+	elif calories and calories > 0:
+		return round((calories * DEFAULT_PROTEIN_CALORIE_RATIO) / 4.0, 1)
+	return None
+
+
 @login_required
 def food_dashboard(request):
 	records = FoodRecord.objects.filter(user=request.user).order_by('-created_at')
@@ -144,28 +180,21 @@ def nutrition_progress(request):
         current_day = week_start + timedelta(days=offset)
         values = day_data[current_day]
         ratio = values['calories'] / calorie_target if calorie_target else 0
-        if values['calories'] >= calorie_target * 0.95 and values['calories'] <= calorie_target * 1.05:
+        diff_percent = abs(values['calories'] - calorie_target) / max(1, calorie_target) * 100
+
+        if 0.95 <= ratio <= 1.05:
             status = 'Excellent'
-            score = 96
-        elif values['calories'] >= calorie_target * 0.8 and values['calories'] <= calorie_target * 1.2:
+        elif 0.8 <= ratio <= 1.2:
             status = 'Good'
-            score = 84
-        elif values['calories'] >= calorie_target * 0.6 and values['calories'] <= calorie_target * 1.4:
+        elif 0.6 <= ratio <= 1.4:
             status = 'Needs Improvement'
-            score = 68
         else:
             status = 'Poor'
-            score = max(40, round(100 - abs(values['calories'] - calorie_target) / max(1, calorie_target) * 100))
 
         if status in {'Excellent', 'Good'}:
             achieved_days += 1
 
-        if ratio <= 0.95:
-            score = max(score, round(100 - (calorie_target - values['calories']) / max(1, calorie_target) * 100))
-        elif ratio >= 1.05:
-            score = min(score, round(100 - (values['calories'] - calorie_target) / max(1, calorie_target) * 100))
-
-        score = max(0, min(100, score))
+        score = max(0, min(100, round(100 - diff_percent)))
         total_score += score
         total_calories += values['calories']
         total_protein += values['protein']
@@ -265,34 +294,7 @@ def add_record(request):
 		except (ValueError, TypeError):
 			weight_val = None
 
-		protein_lookup = {
-			'chicken': 31.0,
-			'chicken breast': 31.0,
-			'egg': 13.0,
-			'beef': 26.0,
-			'salmon': 20.0,
-			'tofu': 8.0,
-			'lentil': 9.0,
-			'beans': 9.0,
-			'rice': 2.7,
-			'milk': 3.4,
-			'cheese': 25.0,
-			'yogurt': 10.0,
-		}
-
-		name_l = name.lower()
-		matched_pp100 = None
-		for key, val in protein_lookup.items():
-			if key in name_l:
-				matched_pp100 = val
-				break
-
-		protein_est = None
-		if weight_val:
-			pp100 = matched_pp100 if matched_pp100 is not None else 10.0
-			protein_est = round(weight_val * (pp100 / 100.0), 1)
-		elif calories and calories > 0:
-			protein_est = round((calories * 0.20) / 4.0, 1)
+		protein_est = estimate_protein(name, calories, weight_val)
 
 		FoodRecord.objects.create(
 			user=request.user,
@@ -337,34 +339,7 @@ def save_record(request, pk=None):
 		except (ValueError, TypeError):
 			weight_val = None
 
-		protein_lookup = {
-			'chicken': 31.0,
-			'chicken breast': 31.0,
-			'egg': 13.0,
-			'beef': 26.0,
-			'salmon': 20.0,
-			'tofu': 8.0,
-			'lentil': 9.0,
-			'beans': 9.0,
-			'rice': 2.7,
-			'milk': 3.4,
-			'cheese': 25.0,
-			'yogurt': 10.0,
-		}
-
-		name_l = name.lower()
-		matched_pp100 = None
-		for key, val in protein_lookup.items():
-			if key in name_l:
-				matched_pp100 = val
-				break
-
-		protein_est = None
-		if weight_val:
-			pp100 = matched_pp100 if matched_pp100 is not None else 10.0
-			protein_est = round(weight_val * (pp100 / 100.0), 1)
-		elif calories and calories > 0:
-			protein_est = round((calories * 0.20) / 4.0, 1)
+		protein_est = estimate_protein(name, calories, weight_val)
 
 		if record is None:
 			record = FoodRecord.objects.create(
@@ -407,3 +382,21 @@ def delete_record(request, pk):
 	if request.method == 'POST':
 		record.delete()
 	return redirect('food_track:dashboard')
+
+
+@login_required
+def food_name_suggestions(request):
+	query = request.GET.get('q', '').strip()
+	results = []
+
+	if query:
+		foods = (
+			FoodLog.objects
+			.filter(food_name__icontains=query)
+			.order_by('food_name')
+			.values('food_name', 'calories', 'protein', 'carbs', 'fats')
+			.distinct()[:8]
+		)
+		results = list(foods)
+
+	return JsonResponse({'results': results})

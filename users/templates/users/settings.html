@@ -11,10 +11,10 @@
     body{margin:0;background:#070b14;color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden}
     .main{margin-left:var(--sidebar-width);width:calc(100% - var(--sidebar-width));padding:32px 24px;min-width:0;box-sizing:border-box}
     @media(max-width:900px){:root{--sidebar-width:100%}.main{margin-left:0;width:100%;padding:20px}}
-    .container{max-width:1000px;margin:0 auto;padding:0 4px 24px;box-sizing:border-box}
-    .header{margin-bottom:40px}
-    .header h1{font-size:36px;margin:0 0 8px 0;font-weight:700;color:#e2e8f0}
-    .header p{color:#94a3b8;margin:0;font-size:16px}
+    .container{max-width:1040px;margin:0 auto;padding:0 4px 24px;box-sizing:border-box}
+    .header{margin-bottom:28px;background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#0ea5e9 100%);border:1px solid rgba(255,255,255,0.14);border-radius:24px;padding:30px 32px;box-shadow:0 18px 45px rgba(2,6,23,0.28)}
+    .header h1{font-size:28px;margin:0 0 8px 0;font-weight:800;color:#f8fafc}
+    .header p{color:rgba(255,255,255,0.86);margin:0;font-size:14px;line-height:1.6}
     .back-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,0.05);color:#cbd5e1;text-decoration:none;font-weight:600;margin-bottom:24px;border:1px solid rgba(255,255,255,0.08);transition:all 0.2s}
     .back-btn:hover{background:rgba(255,255,255,0.1);color:#e2e8f0}
     .message{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);padding:16px 20px;border-radius:16px;color:#86efac;margin-bottom:24px;font-size:14px;font-weight:500}
@@ -24,8 +24,8 @@
     @media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
     .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
     @media(max-width:900px){.info-grid{grid-template-columns:1fr}}
-    .card{background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.02) 100%);border:1px solid rgba(56,189,248,0.15);border-radius:16px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:all 0.3s;width:100%;max-width:100%;overflow:hidden}
-    .card:hover{border-color:rgba(56,189,248,0.3);box-shadow:0 12px 40px rgba(56,189,248,0.15)}
+    .card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:24px;box-shadow:0 16px 45px rgba(2,6,23,0.28);transition:all 0.3s;width:100%;max-width:100%;overflow:hidden}
+    .card:hover{border-color:rgba(37,99,235,0.35);box-shadow:0 18px 46px rgba(2,6,23,0.34)}
     .info-card{background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px}
     .info-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.05)}
     .info-row:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
@@ -35,6 +35,13 @@
     .form-group{margin-bottom:20px;width:100%}
     .form-group label{display:block;font-weight:600;margin-bottom:8px;color:#e2e8f0;font-size:14px}
     .form-group input,.form-group select{width:100%;max-width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.8);color:#fff;font-family:'Inter',sans-serif;font-size:14px;transition:all 0.2s;display:block;height:46px;line-height:1.4}
+    .schedule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+    .schedule-day{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;background:rgba(15,23,42,0.72);color:#e2e8f0;font-weight:600;cursor:pointer}
+    .schedule-day input{width:auto;height:auto;margin:0;accent-color:#38bdf8}
+    .password-field{position:relative;display:flex;align-items:center}
+    .password-field input{padding-right:44px}
+    .password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#94a3b8;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center}
+    .password-toggle:hover{color:#fff}
     .form-group input:focus,.form-group select:focus{outline:none;border-color:rgba(56,189,248,0.5);background:rgba(15,23,42,0.95);box-shadow:0 0 0 3px rgba(56,189,248,0.1)}
     .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:all 0.2s;font-size:14px}
     .btn-primary{background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);color:#041024}
@@ -99,6 +106,22 @@
           <h3 style="margin-top:0;color:#e2e8f0;font-size:16px">Update Email Address</h3>
           <p style="color:#94a3b8;margin:0 0 16px 0;font-size:14px">For your security, changing your email requires verification.</p>
           <button type="button" class="btn btn-primary" id="open-email-change-modal">Update Email</button>
+        </div>
+
+        <div class="panel" style="margin-top:20px; padding:24px; border-radius:20px; background:linear-gradient(135deg, rgba(37,99,235,0.16), rgba(15,23,42,0.92)); border:1px solid rgba(37,99,235,0.35); box-shadow:0 18px 45px rgba(2,6,23,0.28);">
+          <h3 class="section-title" style="margin-bottom:12px; font-size:16px; color:#f8fafc; text-transform:none; letter-spacing:0">🔐 Login Security</h3>
+          <p style="color:#cbd5e1;margin:0 0 16px 0;font-size:14px;line-height:1.6">Require a one-time verification code before your account can be accessed on this client.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="login_otp">
+            <label style="display:flex;align-items:center;gap:10px;color:#e2e8f0;font-weight:600;cursor:pointer;padding:10px 0">
+              <input type="checkbox" name="enable_login_otp" {% if user_profile.require_login_otp %}checked{% endif %}>
+              <span>Require OTP before login on this device</span>
+            </label>
+            <div class="form-actions" style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Save Security Setting</button>
+            </div>
+          </form>
         </div>
 
         <div id="email-change-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:20px">
@@ -242,7 +265,7 @@
             </div>
             <div class="info-row">
               <span class="info-label">Workout Days/Week</span>
-              <span class="info-value">{{ profile.workout_days }} days</span>
+              <span class="info-value">{% if user_profile.workout_days %}{{ user_profile.workout_days|length }} days ({{ user_profile.workout_days|join:", " }}){% else %}<span class="info-value-empty">Not set</span>{% endif %}</span>
             </div>
           </div>
 
@@ -279,8 +302,78 @@
             <button type="submit" class="btn btn-primary" style="margin-top:16px">Save Goal</button>
           </form>
         </div>
+
+        <div class="card" style="margin-top:20px">
+          <h3 style="margin-top:0;color:#e2e8f0;font-size:16px">Workout Location</h3>
+          <p style="color:#94a3b8;margin:0 0 16px 0;font-size:14px">Choose whether you want gym-focused or home-focused workouts.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="location">
+            <div class="form-group">
+              <label for="id_workout_location">Workout Location</label>
+              {{ location_form.workout_location }}
+            </div>
+            <div class="form-group" id="equipment-field-wrapper" style="display:none">
+              <label for="id_home_equipment">Equipment Available</label>
+              {{ location_form.home_equipment }}
+              {% if location_form.non_field_errors %}
+                {% for error in location_form.non_field_errors %}
+                  <span class="form-error">{{ error }}</span>
+                {% endfor %}
+              {% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:16px">Save Workout Location</button>
+          </form>
+        </div>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const locationSelect = document.getElementById('id_workout_location');
+            const equipmentWrapper = document.getElementById('equipment-field-wrapper');
+
+            function toggleEquipmentField() {
+              if (!locationSelect || !equipmentWrapper) return;
+              if (locationSelect.value === 'Home') {
+                equipmentWrapper.style.display = 'block';
+              } else {
+                equipmentWrapper.style.display = 'none';
+              }
+            }
+
+            if (locationSelect) {
+              toggleEquipmentField();
+              locationSelect.addEventListener('change', toggleEquipmentField);
+            }
+          });
+        </script>
       </div>
       {% endif %}
+
+      <div class="settings-section">
+        <h2 class="section-title">📅 Workout Schedule</h2>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:#e2e8f0;font-size:16px">Edit Your Workout Days</h3>
+          <p style="color:#94a3b8;margin:0 0 16px 0;font-size:14px">Choose the days you want workouts to appear in your weekly plan. Your schedule updates immediately after saving.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="workout_schedule">
+            {% if schedule_form.workout_days.errors %}
+              {% for error in schedule_form.workout_days.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+            <div class="schedule-grid">
+              {% for day in workout_schedule_days %}
+                <label class="schedule-day">
+                  <input type="checkbox" name="workout_days" value="{{ day }}" {% if day in user_profile.workout_days %}checked{% endif %}>
+                  <span>{{ day }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:16px">Save Changes</button>
+          </form>
+        </div>
+      </div>
 
       <!-- Security Section -->
       <div class="settings-section">
@@ -327,5 +420,34 @@
       </div>
     </div>
   </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('input[type="password"]').forEach((input) => {
+        if (input.dataset.toggleBound === 'true') return;
+        input.dataset.toggleBound = 'true';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-field';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'password-toggle';
+        button.setAttribute('aria-label', 'Show password');
+        button.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        wrapper.appendChild(button);
+
+        button.addEventListener('click', () => {
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+          button.innerHTML = isHidden
+            ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a18.8 18.8 0 0 1-4.3 5.2"/><path d="M6.7 6.7A18.7 18.7 0 0 0 2 12s3.5 6 10 6a10.9 10.9 0 0 0 3.3-.5"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        });
+      });
+    });
+  </script>
 </body>
 </html>

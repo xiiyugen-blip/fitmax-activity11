@@ -11,6 +11,7 @@ EXEMPT_PATHS = [
     '/users/profile/',
     '/users/profile/edit/',
     '/users/settings/',
+    '/users/admin-settings/',
     '/captcha/',
     '/static/',
     '/fitness-control-9182/',

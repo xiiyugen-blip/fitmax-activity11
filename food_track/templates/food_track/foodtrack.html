@@ -7,18 +7,25 @@
     <title>Food Management — FitMax</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        :root{--bg:#070b14;--card:#111827;--muted:#94a3b8;--primary:#38bdf8;--sidebar-width:240px}
-        /* make sizing predictable to avoid overflow issues */
+        :root{--bg:#070b14;--card:rgba(255,255,255,0.03);--muted:#94a3b8;--primary:#38bdf8;--border:rgba(255,255,255,0.08)}
         *,*::before,*::after{box-sizing:border-box}
-        body{font-family:Inter,system-ui,Arial;background:var(--bg);color:#fff;margin:0;overflow-x:hidden;overflow-y:auto}
-        .sidebar{width:var(--sidebar-width);position:fixed;left:0;top:0;bottom:0;background:rgba(17,24,39,0.95);padding:24px;z-index:9999;overflow-y:auto}
+        body{font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#06101e 0%, #030915 100%);color:#fff;margin:0;overflow-x:hidden;overflow-y:auto}
         .main{margin-left:var(--sidebar-width);padding:56px 40px 40px;position:relative;z-index:1;width:calc(100% - var(--sidebar-width));min-width:0;overflow-y:auto}
         .page-content{max-width:1240px;margin:0 auto;width:100%}
+        .page-header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#0ea5e9 100%);border:1px solid rgba(255,255,255,0.14);border-radius:24px;padding:30px 32px;margin-bottom:24px;box-shadow:0 18px 45px rgba(2,6,23,0.28)}
+        .page-header h1{margin:0 0 8px;font-size:1.8rem;font-weight:800;letter-spacing:-0.02em;line-height:1.15;color:#f8fafc}
+        .page-header p{margin:0;color:rgba(255,255,255,0.86);font-size:0.98rem;line-height:1.6}
         .table-wrapper{overflow-x:auto;border-radius:18px;background:rgba(255,255,255,0.03);padding:12px;}
+        .records-panel{display:none;margin-top:18px;border-radius:18px;background:rgba(15,23,42,0.96);padding:18px;border:1px solid rgba(56,189,248,0.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.03);}
+        .record-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+        .record-panel-header h2{margin:0;font-size:1.1rem;color:#f8fafc;}
+        .toggle-records-button{background:transparent;color:#38bdf8;border:1px solid rgba(56,189,248,0.9);padding:12px 16px;border-radius:14px;font-weight:800;cursor:pointer;transition:background 200ms ease, transform 200ms ease;}
+        .toggle-records-button:hover{background:rgba(56,189,248,0.12);transform:translateY(-1px);}
+        .records-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:22px;padding:22px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;}
+        .records-summary p{margin:0;color:#cbd5e1;font-size:0.95rem;max-width:72%;}
         a.nav{display:block;color:#cbd5e1;text-decoration:none;margin:10px 0}
-        h1{margin:0 0 18px;font-size:1.6rem;font-weight:800;letter-spacing:-0.02em;line-height:1.15;color:#f8fafc;text-align:center}
-        .card{background:rgba(255,255,255,0.03);padding:28px;border-radius:20px;box-shadow:0 22px 48px rgba(0,0,0,0.32);margin-bottom:22px;border:1px solid rgba(255,255,255,0.035);width:100%}
-        .summary-card{background:#111827;padding:20px;border-radius:16px;margin-bottom:20px;border:1px solid rgba(148,163,184,0.16);}
+        .card{background:rgba(255,255,255,0.03);padding:28px;border-radius:20px;box-shadow:0 16px 45px rgba(2,6,23,0.28);margin-bottom:22px;border:1px solid var(--border);width:100%}
+        .summary-card{background:linear-gradient(135deg,rgba(37,99,235,0.16),rgba(15,23,42,0.92));padding:20px;border-radius:18px;margin-bottom:20px;border:1px solid rgba(37,99,235,0.25);}
         .summary-card h3{margin:0 0 8px;font-size:0.95rem;color:#cbd5e1;}
         .summary-card h1{margin:0;font-size:2rem;color:#38bdf8;line-height:1.05;}
         .form-card{width:100%;max-width:900px;margin:20px auto;padding:36px 32px;display:block}
@@ -51,7 +58,6 @@
             .btn-primary,.back-button{width:100%;min-width:0}
         }
         @media (max-width:900px) {
-            :root{--sidebar-width:100%}
             .sidebar{width:100%;position:relative;left:0;top:0;bottom:auto;padding:18px}
             .main{margin-left:0;padding:24px 16px 16px;width:100%}
         }
@@ -63,7 +69,10 @@
 
     <div class="main">
         <div class="page-content">
-            <h1>Food Management</h1>
+            <section class="page-header">
+                <h1>Food Tracker</h1>
+                <p>Log meals, track your nutrition, and stay aligned with your daily calorie goal from one polished workspace.</p>
+            </section>
 
             <div class="form-wrap">
         <div class="card form-card">
@@ -100,14 +109,6 @@
                             <span class="field-label">Fats (g)</span>
                             <input id="fatsInput" type="number" step="0.1" name="fats" placeholder="g">
                         </label>
-                        <label>
-                            <span class="field-label">Amount (optional)</span>
-                            <input type="text" name="amount" placeholder="e.g. 1 cup, 2 slices">
-                        </label>
-                        <label>
-                            <span class="field-label">Weight (grams, optional)</span>
-                            <input type="number" name="weight_grams" placeholder="grams">
-                        </label>
                     </div>
                     <div class="form-actions">
                         <button id="recordSubmitButton" type="submit" class="btn-primary">Add Record</button>
@@ -130,20 +131,22 @@
                 <h1 id="caloriesToday">{{ calories_today }} kcal</h1>
                 <p id="remainingCalories" class="muted" style="margin-top:10px; font-size:0.98rem;">Remaining: {{ calories_remaining }} kcal</p>
             </div>
+            <div class="records-summary">
+                <p>Food records are available on this page. Tap the button to reveal your entries, then edit or delete them directly.</p>
+                <button type="button" id="toggleRecordsButton" class="toggle-records-button">Show records</button>
+            </div>
 
-            <h2>Recent Records</h2>
-            <div class="table-wrapper">
-            <table id="recordsTableContainer">
+            <div id="recordsPanel" class="records-panel">
+                <div class="table-wrapper">
+                <table id="recordsTableContainer">
                 <thead>
-                    <tr><th>Food</th><th>Calories</th><th>Amount</th><th>Weight (g)</th><th>Est. Protein (g)</th><th></th></tr>
+                    <tr><th>Food</th><th>Calories</th><th>Est. Protein (g)</th><th></th></tr>
                 </thead>
                 <tbody id="record-list">
                     {% for r in records %}
                     <tr data-record-key="{{ r.pk }}">
                         <td>{{ r.name }}</td>
                         <td>{{ r.calories }} kcal</td>
-                        <td>{{ r.amount|default:"—" }}</td>
-                        <td>{{ r.weight_grams|default:"—" }}</td>
                         <td>{{ r.protein_estimated|default:"—" }}</td>
                         <td>
                             <button type="button" class="small-btn" data-action="edit" data-record-key="{{ r.pk }}">Edit</button>
@@ -155,6 +158,7 @@
             </table>
             </div>
             <p id="noRecordsMessage" class="muted" style="display: {% if records %}none{% else %}block{% endif %}; margin:18px 0 0;">No food records yet — add your first meal above.</p>
+            </div>
         </div>
 
         </div>

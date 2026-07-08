@@ -1,81 +1,90 @@
 {% comment %} Sidebar partial with active link detection {% endcomment %}
+{% load static %}
 {% url 'users:dashboard' as dashboard_url %}
 {% url 'food_track:dashboard' as food_url %}
 {% url 'food_track:nutrition_progress' as nutrition_url %}
 {% url 'users:workout' as workout_url %}
 {% url 'users:profile' as profile_url %}
 {% url 'users:settings' as settings_url %}
+{% url 'users:admin_settings' as admin_settings_url %}
 {% url 'security:login' as logout_url %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 
 <style>
 :root{
-    --sidebar-width: 240px;
+    --sidebar-width: 280px;
     --border: rgba(255,255,255,0.08);
-    --primary: #38bdf8;
-    --secondary: #8b5cf6;
+    --accent: #2563eb;
+    --bg-sidebar: #0b0f1a;
+    --surface: rgba(255,255,255,0.03);
+    --surface-strong: rgba(255,255,255,0.05);
+    --text-muted: #94a3b8;
+    --text-primary: #f8fafc;
 }
 
+*, *::before, *::after{
+    box-sizing: border-box;
+}
+
+html,body{height:100%;margin:0}
+body{overflow-x:hidden;overflow-y:auto;}
+
 .sidebar{
+    box-sizing: border-box;
     width: var(--sidebar-width);
     height: 100vh;
-    background: rgba(17,24,39,0.88);
-    /* remove heavy blur to avoid visual bleed */
-    /* backdrop-filter intentionally removed */
+    background: var(--bg-sidebar);
     border-right: 1px solid var(--border);
-    padding: 26px 20px;
+    padding: 32px 20px;
     position: fixed;
     left: 0;
     top: 0;
-    z-index: 1000;
-    overflow-y: auto; /* allow sidebar to scroll independently */
+    z-index: 999;
+    overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
-    scrollbar-color: rgba(56,189,248,0.45) rgba(255,255,255,0.08);
+    scrollbar-color: rgba(37,99,235,0.45) rgba(255,255,255,0.08);
 }
 
 .sidebar::-webkit-scrollbar {
-    width: 10px;
+    width: 8px;
 }
 .sidebar::-webkit-scrollbar-track {
     background: rgba(255,255,255,0.05);
     border-radius: 999px;
 }
 .sidebar::-webkit-scrollbar-thumb {
-    background: rgba(56,189,248,0.35);
+    background: rgba(37,99,235,0.4);
     border-radius: 999px;
-    border: 2px solid rgba(17,24,39,0.88);
 }
 .sidebar::-webkit-scrollbar-thumb:hover {
-    background: rgba(56,189,248,0.55);
+    background: rgba(37,99,235,0.6);
 }
-
-/* ensure full-height layout so content area can scroll independently */
-html,body{height:100%;margin:0}
-
 
 .logo{
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 45px;
+    text-align: center;
+    gap: 10px;
+    margin-bottom: 36px;
+    padding: 20px 6px 22px 6px;
 }
 
-.logo-box{
-    width: 58px;
-    height: 58px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, var(--secondary), var(--primary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 800;
-    box-shadow: 0 15px 35px rgba(56,189,248,0.35);
+.logo img{
+    width: 170px;
+    height: 170px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .logo h2{
-    font-size: 24px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 700;
     color: #fff;
+    margin: 0;
+    letter-spacing: 0.04em;
 }
 
 .sidebar a{
@@ -83,65 +92,138 @@ html,body{height:100%;margin:0}
     align-items: center;
     gap: 14px;
     text-decoration: none;
-    color: #cbd5e1;
-    padding: 16px 18px;
-    border-radius: 18px;
-    margin-bottom: 12px;
-    transition: 0.3s;
-    font-weight: 600;
+    color: var(--text-muted);
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 16px;
     font-family: 'Inter', sans-serif;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar a i{
+    font-size: 20px;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
 }
 
 .sidebar a:hover{
-    background: linear-gradient(
-        135deg,
-        rgba(139,92,246,0.25),
-        rgba(56,189,248,0.18)
-    );
-    transform: translateX(5px);
+    background: rgba(255,255,255,0.06);
     color: #fff;
 }
 
-.sidebar a.active{
-    background: linear-gradient(
-        135deg,
-        rgba(139,92,246,0.35),
-        rgba(56,189,248,0.25)
-    );
-    color: #fff;
-    border: 1px solid rgba(56,189,248,0.2);
-    transform: translateX(5px);
+.sidebar a.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
 }
 
-body{overflow-x:hidden;overflow-y:auto;}
-/* make sure main content is always pushed right of sidebar */
-.sidebar{
-    width: var(--sidebar-width);
-    height: 100vh;
-    background: rgba(17,24,39,0.95);
-    /* remove heavy blur to avoid visual bleed */
-    /* backdrop-filter intentionally removed */
-    border-right: 1px solid var(--border);
-    padding: 26px 20px;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 9999;
-    overflow-y: auto; /* allow sidebar to scroll independently */
+.sidebar hr{
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 6px;
 }
+
 .main{
+    box-sizing: border-box;
     margin-left: var(--sidebar-width);
     width: calc(100% - var(--sidebar-width));
-    height: 100vh;
+    min-width: 0;
+    min-height: 100vh;
     overflow-y: auto;
-    padding: 48px 36px 40px;
+    padding: 40px 36px 60px;
     position: relative;
     z-index: 1;
 }
-.page-content{
+.page-content,
+.page-shell{
     max-width: 1240px;
     margin: 0 auto;
     width: 100%;
+}
+.page-header{
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #0ea5e9 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px;
+    padding: 30px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 18px 45px rgba(2, 6, 23, 0.28);
+    overflow: hidden;
+    position: relative;
+}
+.page-header::before{
+    content: '';
+    position: absolute;
+    top: -70px;
+    right: -40px;
+    width: 220px;
+    height: 220px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+}
+.page-header::after{
+    content: '';
+    position: absolute;
+    bottom: -90px;
+    right: 110px;
+    width: 180px;
+    height: 180px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+}
+.page-header h1,
+.page-header h2{
+    position: relative;
+    z-index: 1;
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+}
+.page-header p{
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.panel,
+.card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 16px 45px rgba(2, 6, 23, 0.28);
+}
+.panel:hover,
+.card:hover{
+    border-color: rgba(37,99,235,0.35);
+}
+.panel-title,
+.section-title{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.panel-subtitle,
+.section-subtitle{
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
 }
 .table-wrapper{
     overflow-x: auto;
@@ -164,19 +246,74 @@ body{overflow-x:hidden;overflow-y:auto;}
         height: auto;
     }
 }
+.user-info{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+}
+
+.user-avatar{
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.user-avatar img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.user-name{
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 </style>
 
 <div class="sidebar">
     <div class="logo">
-        <div class="logo-box">🏋️</div>
+        <img src="{% static 'images/fitmax-logo.png' %}" alt="FitMax logo">
         <h2>FITMAX</h2>
     </div>
 
-    <a href="{{ dashboard_url }}" class="{% if request.path == dashboard_url %}active{% endif %}">🏠 Dashboard</a>
-    <a href="{{ food_url }}" id="foodtrack-link" class="{% if request.path == food_url %}active{% endif %}">🍎 Food Tracker</a>
-    <a href="{{ nutrition_url }}" class="{% if request.path == nutrition_url %}active{% endif %}">📈 Nutrition Progress</a>
-    <a href="{{ workout_url }}" id="workout-link" class="{% if request.path == workout_url %}active{% endif %}">🔥 Workout Plan</a>
-    <a href="{{ profile_url }}" class="{% if request.path == profile_url %}active{% endif %}">⚙ My Profile</a>
-    <a href="{{ settings_url }}" class="{% if request.path == settings_url %}active{% endif %}">🔧 Settings</a>
-    <a href="{{ logout_url }}" class="{% if request.path == logout_url %}active{% endif %}">🚪 Logout</a>
+    <a href="{{ dashboard_url }}" class="{% if request.path == dashboard_url %}active{% endif %}"><i class="ti ti-home"></i>Dashboard</a>
+    <a href="{{ food_url }}" id="foodtrack-link" class="{% if request.path == food_url %}active{% endif %}"><i class="ti ti-apple"></i>Food Tracker</a>
+    <a href="{{ nutrition_url }}" class="{% if request.path == nutrition_url %}active{% endif %}"><i class="ti ti-report-analytics"></i>Nutrition Progress</a>
+    <a href="{{ workout_url }}" id="workout-link" class="{% if request.path == workout_url %}active{% endif %}"><i class="ti ti-barbell"></i>Workout Plan</a>
+    <a href="{{ profile_url }}" class="{% if request.path == profile_url %}active{% endif %}"><i class="ti ti-user"></i>My Profile</a>
+    <a href="{{ settings_url }}" class="{% if request.path == settings_url %}active{% endif %}"><i class="ti ti-settings"></i>Settings</a>
+    {% if request.user.is_staff or request.user.is_superuser %}
+    <a href="{{ admin_settings_url }}" class="{% if request.path == admin_settings_url %}active{% endif %}"><i class="ti ti-user-cog"></i>Admin Settings</a>
+    {% endif %}
+    <hr>
+    <div class="user-info">
+        <div class="user-avatar">
+            {% if request.user.user_profile.profile_picture %}
+                <img src="{{ request.user.user_profile.profile_picture.url }}" alt="{{ request.user.username }}">
+            {% else %}
+                {{ request.user.username|slice:":2"|upper }}
+            {% endif %}
+        </div>
+        <span class="user-name">{{ request.user.username }}</span>
+    </div>
+    <a href="{{ logout_url }}" class="{% if request.path == logout_url %}active{% endif %}"><i class="ti ti-logout"></i>Logout</a>
 </div>

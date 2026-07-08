@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.conf import settings
 from django.db.models.signals import post_save
@@ -44,10 +45,9 @@ class UserProfile(models.Model):
 	]
 
 	FITNESS_GOAL_CHOICES = [
+		('Bulking', 'Bulking'),
+		('Maintain Body Fat', 'Maintain Body Fat'),
 		('Lose Weight', 'Lose Weight'),
-		('Build Muscle', 'Build Muscle'),
-		('Gain Weight', 'Gain Weight'),
-		('Improve Fitness', 'Improve Fitness'),
 	]
 
 	FITNESS_LEVEL_CHOICES = [
@@ -67,9 +67,36 @@ class UserProfile(models.Model):
 	weight_kg = models.FloatField(null=True, blank=True)
 	fitness_goal = models.CharField(max_length=24, choices=FITNESS_GOAL_CHOICES, blank=True)
 	fitness_level = models.CharField(max_length=16, choices=FITNESS_LEVEL_CHOICES, blank=True)
+	WORKOUT_LOCATION_CHOICES = [
+		('Home', 'Home'),
+		('Gym', 'Gym'),
+	]
+	HOME_EQUIPMENT_CHOICES = [
+		('Bodyweight', 'No Equipment (Bodyweight Only)'),
+		('Dumbbells', 'Dumbbells Only'),
+	]
+	WORKOUT_DAYS_CHOICES = [
+		('Monday', 'Monday'),
+		('Tuesday', 'Tuesday'),
+		('Wednesday', 'Wednesday'),
+		('Thursday', 'Thursday'),
+		('Friday', 'Friday'),
+		('Saturday', 'Saturday'),
+		('Sunday', 'Sunday'),
+	]
+	workout_location = models.CharField(max_length=10, choices=WORKOUT_LOCATION_CHOICES, blank=True)
+	home_equipment = models.CharField(max_length=12, choices=HOME_EQUIPMENT_CHOICES, blank=True)
+	workout_days = models.JSONField(blank=True, default=list)
 	bmi = models.FloatField(null=True, blank=True)
 	is_completed = models.BooleanField(default=False)
 	recommended_workout = models.CharField(max_length=128, blank=True)
+	profile_picture = models.ImageField(
+		upload_to='profile_pics/',
+		blank=True,
+		null=True,
+		validators=[FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png'])],
+	)
+	require_login_otp = models.BooleanField(default=False)
 
 	def calculate_bmi(self):
 		if self.height_cm and self.weight_kg and self.height_cm > 0:
@@ -81,10 +108,9 @@ class UserProfile(models.Model):
 
 	def update_recommendation(self):
 		mapping = {
+			'Bulking': 'Hypertrophy training (moderate-heavy weights)',
+			'Maintain Body Fat': 'Mixed full-body workouts',
 			'Lose Weight': 'Cardio (running, HIIT, jump rope)',
-			'Build Muscle': 'Strength training (push, pull, legs split)',
-			'Gain Weight': 'Hypertrophy training (moderate-heavy weights)',
-			'Improve Fitness': 'Mixed full-body workouts',
 		}
 		self.recommended_workout = mapping.get(self.fitness_goal, '')
 

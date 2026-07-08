@@ -3,26 +3,296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Onboarding | Fitness Profile</title>
+    <title>Personal Details | FITMAX</title>
     <style>
-        body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; }
-        .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-        .card { width: 100%; max-width: 520px; background: rgba(15,23,42,0.95); border: 1px solid rgba(148,163,184,0.18); border-radius: 24px; padding: 32px; box-shadow: 0 24px 80px rgba(15,23,42,0.45); }
-        h1 { margin-bottom: 8px; font-size: 2rem; }
-        p.lead { color: #cbd5e1; margin-bottom: 24px; }
-        .message { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); padding: 14px 16px; border-radius: 14px; margin-bottom: 18px; }
-        form { display: grid; gap: 18px; }
-        label { display: block; font-size: 0.95rem; margin-bottom: 8px; color: #e2e8f0; }
-        input, select { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(148,163,184,0.24); background: #020617; color: #f8fafc; font-size: 1rem; }
-        button { width: 100%; padding: 14px 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #38bdf8, #8b5cf6); color: #0f172a; font-weight: 700; cursor: pointer; }
-        .hint { color: #94a3b8; font-size: 0.95rem; margin-top: 12px; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 32%),
+                        radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.14), transparent 30%),
+                        linear-gradient(180deg, #050816 0%, #07111f 100%);
+            color: #f8fafc;
+        }
+        .page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 36px 24px;
+        }
+        .card {
+            width: 100%;
+            max-width: 980px;
+            border-radius: 32px;
+            padding: 44px;
+            background: rgba(7, 12, 27, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 34px;
+        }
+        .close-button {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.03);
+            color: #94a3b8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .close-button:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .progress-shell {
+            flex: 1;
+            min-width: 0;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+        .progress-meta span:first-child {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.12);
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+        }
+        .heading {
+            margin: 0 0 10px 0;
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.05;
+        }
+        .subheading {
+            margin: 0 0 34px 0;
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 720px;
+        }
+        form {
+            display: grid;
+            gap: 28px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .field-label {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-option {
+            padding: 12px 20px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .btn-option:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            color: #38bdf8;
+        }
+        .btn-option.selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+        }
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-field label {
+            font-size: 0.78rem;
+            color: #7dd3fc;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .input-field input {
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        .input-field input:focus {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+            background: rgba(15, 23, 42, 0.9);
+        }
+        .birthday-field {
+            grid-column: 1 / -1;
+        }
+        .birthday-input {
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s ease;
+            max-width: 280px;
+        }
+        .birthday-input:focus {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+            background: rgba(15, 23, 42, 0.9);
+        }
+        .fitness-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .action-area {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+        .action-area button {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-back {
+            background: rgba(148, 163, 184, 0.12);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            min-width: 140px;
+        }
+        .btn-back:hover {
+            background: rgba(148, 163, 184, 0.18);
+            color: #f8fafc;
+        }
+        .btn-continue {
+            background: linear-gradient(135deg, #16a34a, #38bdf8);
+            color: #ffffff;
+            box-shadow: 0 18px 40px rgba(16, 185, 129, 0.22);
+            flex: 1;
+            max-width: 420px;
+        }
+        .btn-continue:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 22px 46px rgba(16, 185, 129, 0.28);
+        }
+        .message {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        /* Hide form select fields since we use buttons */
+        select {
+            display: none !important;
+        }
+        @media (max-width: 860px) {
+            .card { padding: 32px; }
+            .top-row { flex-direction: column; align-items: stretch; }
+            .input-group { grid-template-columns: 1fr; }
+            .fitness-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+            .page { padding: 28px 16px; }
+            .card { padding: 28px 20px; border-radius: 28px; }
+            .heading { font-size: 1.95rem; }
+            .subheading { font-size: 0.96rem; }
+            .action-area { flex-direction: column; }
+            .btn-back { min-width: auto; }
+        }
     </style>
 </head>
 <body>
     <section class="page">
         <div class="card">
-            <h1>Finish Your Profile</h1>
-            <p class="lead">Complete these essential details so we can personalize your fitness guidance.</p>
+            <div class="top-row">
+                <button type="button" class="close-button">×</button>
+                <div class="step-badge">Step 2 of 4</div>
+                <div class="progress-shell">
+                    <div class="progress-meta">
+                        <span>Personal Details</span>
+                        <span>2/4</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="heading">Personal Details</h1>
+            <p class="subheading">Help us personalize your experience</p>
 
             {% if messages %}
                 {% for message in messages %}
@@ -32,19 +302,107 @@
 
             <form method="post">
                 {% csrf_token %}
-                {% for field in form %}
-                    <div>
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                            <div class="message">{{ field.errors|striptags }}</div>
-                        {% endif %}
+
+                <!-- Gender Selection -->
+                <div class="field-group">
+                    <label class="field-label">Gender</label>
+                    <div class="button-group">
+                        {% for value, label in form.gender.field.choices %}
+                            <button type="button" class="btn-option" data-field="gender" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
                     </div>
-                {% endfor %}
-                <button type="submit">Save Profile</button>
+                    {{ form.gender }}
+                </div>
+
+                <!-- Age, Height, Weight -->
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Age</label>
+                        {{ form.age }}
+                    </div>
+                    <div class="input-field">
+                        <label>Height (cm)</label>
+                        {{ form.height_cm }}
+                    </div>
+                    <div class="input-field">
+                        <label>Weight (kg)</label>
+                        {{ form.weight_kg }}
+                    </div>
+                </div>
+
+                <!-- Fitness Goal Selection -->
+                <div class="field-group">
+                    <label class="field-label">Fitness Goal</label>
+                    <div class="fitness-grid">
+                        {% for value, label in form.fitness_goal.field.choices %}
+                            <button type="button" class="btn-option" data-field="fitness_goal" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                    {{ form.fitness_goal }}
+                </div>
+
+                <!-- Fitness Level -->
+                <div class="field-group">
+                    <label class="field-label">Fitness Level</label>
+                    <div class="button-group">
+                        {% for value, label in form.fitness_level.field.choices %}
+                            <button type="button" class="btn-option" data-field="fitness_level" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                    {{ form.fitness_level }}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-area">
+                    <button type="button" class="btn-back" onclick="window.history.back()">Back</button>
+                    <button type="submit" class="btn-continue">Continue →</button>
+                </div>
             </form>
-            <p class="hint">BMI will be calculated automatically when you submit.</p>
         </div>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize button selection from existing form values
+            const formSelects = {
+                'gender': document.querySelector('select[name="gender"]'),
+                'fitness_goal': document.querySelector('select[name="fitness_goal"]'),
+                'fitness_level': document.querySelector('select[name="fitness_level"]'),
+            };
+            
+            // Set initial selection if form has values
+            Object.entries(formSelects).forEach(([fieldName, selectElement]) => {
+                if (selectElement && selectElement.value) {
+                    const selectedBtn = document.querySelector(
+                        `button[data-field="${fieldName}"][data-value="${selectElement.value}"]`
+                    );
+                    if (selectedBtn) {
+                        selectedBtn.classList.add('selected');
+                    }
+                }
+            });
+            
+            // Handle button clicks
+            document.querySelectorAll('button[data-field]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const field = btn.dataset.field;
+                    const value = btn.dataset.value;
+                    
+                    // Deselect all buttons in this group
+                    document.querySelectorAll(`button[data-field="${field}"]`).forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    
+                    // Select this button and set form field
+                    btn.classList.add('selected');
+                    const selectElement = document.querySelector(`select[name="${field}"]`);
+                    if (selectElement) {
+                        selectElement.value = value;
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>

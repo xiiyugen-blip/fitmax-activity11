@@ -37,15 +37,14 @@ body{
 }
 
 .topbar{
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(16px);
-    border-radius: 30px;
-    padding: 30px;
-    margin-bottom: 25px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: var(--shadow);
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #0ea5e9 100%);
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 24px;
+        padding: 30px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(2, 6, 23, 0.28);
 }
 
 .topbar::before{
@@ -69,13 +68,11 @@ body{
     background: var(--glass);
     border: 1px solid var(--border);
     backdrop-filter: blur(16px);
-    border-radius: 28px;
-    padding: 28px;
-    margin-bottom: 25px;
-    box-shadow: var(--shadow);
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 16px 45px rgba(2, 6, 23, 0.28);
 }
-
-.form-card h3{ font-size:20px; font-weight:700; margin-bottom:20px; }
 
 .form-grid{
     display: grid;
@@ -83,7 +80,7 @@ body{
     gap: 16px;
 }
 
-.form-group{ display:flex; flex-direction:column; gap:6px; }
+.form-group{ display:flex; flex-direction:column; gap:6px; position:relative; }
 .form-group.full{ grid-column: 1/-1; }
 
 label{ font-size:13px; font-weight:600; color:var(--muted); }
@@ -155,12 +152,10 @@ textarea{ resize:vertical; min-height:72px; }
     background: var(--glass);
     border: 1px solid var(--border);
     backdrop-filter: blur(16px);
-    border-radius: 28px;
-    padding: 28px;
-    box-shadow: var(--shadow);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 16px 45px rgba(2, 6, 23, 0.28);
 }
-
-.table-card h3{ font-size:20px; font-weight:700; margin-bottom:20px; }
 
 table{ width:100%; border-collapse:collapse; font-size:14px; }
 
@@ -221,6 +216,35 @@ tr:hover td{ background: rgba(255,255,255,0.03); }
     text-align:center;
 }
 
+/* FOOD SEARCH SUGGESTIONS */
+.suggestions-list{
+    position:absolute;
+    top:calc(100% + 4px);
+    left:0;
+    right:0;
+    background:#0f1626;
+    border:1px solid var(--border);
+    border-radius:12px;
+    list-style:none;
+    max-height:220px;
+    overflow-y:auto;
+    z-index:50;
+    display:none;
+    box-shadow:0 12px 30px rgba(0,0,0,0.4);
+}
+.suggestions-list li{
+    padding:10px 14px;
+    font-size:13.5px;
+    color:#e2e8f0;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+.suggestions-list li:hover{ background:rgba(56,189,248,0.1); }
+.suggestions-list li .cal{ color:var(--muted); font-size:12px; white-space:nowrap; }
+.suggestions-list li strong{ font-weight:700; color:var(--primary); }
+
 @media(max-width:900px){
     .main{ margin-left:0; width:100%; }
 }
@@ -251,7 +275,8 @@ tr:hover td{ background: rgba(255,255,255,0.03); }
 
                 <div class="form-group">
                     <label for="fname">Food name</label>
-                    <input id="fname" type="text" name="name" placeholder="e.g. Chicken breast" required>
+                    <input id="fname" type="text" name="name" placeholder="e.g. Chicken breast" required autocomplete="off">
+                    <ul id="foodSuggestions" class="suggestions-list"></ul>
                 </div>
 
                 <div class="form-group">
@@ -321,6 +346,62 @@ document.addEventListener('keydown', function(e){
         window.location.href = "{% url 'users:dashboard' %}";
     }
 });
+</script>
+
+<script>
+(function(){
+    const input = document.getElementById('fname');
+    const calInput = document.getElementById('fcal');
+    const list = document.getElementById('foodSuggestions');
+    let debounceTimer;
+
+    input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        const query = input.value.trim();
+
+        if (query.length < 1) {
+            list.style.display = 'none';
+            list.innerHTML = '';
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetch(`{% url 'food_track:food_suggestions' %}?q=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => renderSuggestions(data.results, query));
+        }, 250);
+    });
+
+    function renderSuggestions(results, query){
+        list.innerHTML = '';
+        if (!results.length){
+            list.style.display = 'none';
+            return;
+        }
+
+        const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+
+        results.forEach(item => {
+            const li = document.createElement('li');
+            const highlighted = item.food_name.replace(regex, '<strong>$1</strong>');
+            li.innerHTML = `<span>${highlighted}</span><span class="cal">${item.calories} kcal</span>`;
+
+            li.addEventListener('click', () => {
+                input.value = item.food_name;
+                if (calInput) calInput.value = item.calories;
+                list.style.display = 'none';
+            });
+
+            list.appendChild(li);
+        });
+
+        list.style.display = 'block';
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.form-group')) list.style.display = 'none';
+    });
+})();
 </script>
 
 </body>

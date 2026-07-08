@@ -10,25 +10,47 @@ class WorkoutProgram(models.Model):
         ('lose', 'Lose Weight'),
     ]
 
+    ENVIRONMENT_CHOICES = [
+        ('gym', 'Gym'),
+        ('home', 'Home'),
+        ('both', 'Both'),
+    ]
+
+    EQUIPMENT_CHOICES = [
+        ('none', 'No Equipment'),
+        ('dumbbells', 'Dumbbells'),
+        ('gym', 'Gym Equipment'),
+    ]
+
     DAYS = [
         ('monday', 'Monday'),
         ('tuesday', 'Tuesday'),
         ('wednesday', 'Wednesday'),
         ('thursday', 'Thursday'),
         ('friday', 'Friday'),
+        ('saturday', 'Saturday'),
+        ('sunday', 'Sunday'),
     ]
 
+    # NOTE: 'core' pairs with 'legs' for Legs & Core day.
+    # 'cardio' is a dedicated cardio-session day.
+    # 'choice' is a flexible day the user can fill in however they like.
     WORKOUT_TYPES = [
         ('push', 'Push'),
         ('pull', 'Pull'),
         ('legs', 'Legs'),
-        ('rest', 'Rest'),
+        ('core', 'Core'),
         ('arms', 'Arms'),
+        ('cardio', 'Cardio'),
+        ('choice', 'Choice'),
+        ('rest', 'Rest'),
     ]
 
     fitness_goal = models.CharField(max_length=20, choices=FITNESS_GOALS)
     day_name = models.CharField(max_length=20, choices=DAYS)
     workout_type = models.CharField(max_length=20, choices=WORKOUT_TYPES)
+    environment = models.CharField(max_length=10, choices=ENVIRONMENT_CHOICES, default='both')
+    equipment = models.CharField(max_length=12, choices=EQUIPMENT_CHOICES, default='none')
     exercise_name = models.CharField(max_length=200)
     sets = models.PositiveSmallIntegerField(null=True, blank=True)
     reps = models.CharField(max_length=50, null=True, blank=True)

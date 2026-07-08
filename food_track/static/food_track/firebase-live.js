@@ -65,7 +65,15 @@ function renderFoodSearchResults(items, query) {
     });
 }
 
-function filterFoodSearch(query) {
+function getFoodSuggestionsUrl() {
+    let basePath = window.location.pathname;
+    if (!basePath.endsWith('/')) {
+        basePath += '/';
+    }
+    return `${basePath}food-suggestions/`;
+}
+
+async function filterFoodSearch(query) {
     const normalized = normalizeSearchTerm(query);
     const status = document.getElementById('foodSearchStatus');
     const results = document.getElementById('foodSearchResults');
@@ -74,19 +82,31 @@ function filterFoodSearch(query) {
         renderFoodSearchResults([], normalized);
         return;
     }
-    const records = window._firebaseLocalRecords || {};
-    const matches = Object.values(records)
-        .filter(item => {
-            const name = (item.name || '').toLowerCase();
-            return name.includes(normalized);
-        })
-        .sort((a, b) => {
-            if (a.name && b.name) {
-                return a.name.localeCompare(b.name);
-            }
-            return 0;
+
+    status.textContent = 'Searching...';
+
+    try {
+        const url = `${getFoodSuggestionsUrl()}?q=${encodeURIComponent(normalized)}`;
+        const response = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
         });
-    renderFoodSearchResults(matches, normalized);
+        if (!response.ok) {
+            throw new Error(`Search failed: ${response.status}`);
+        }
+        const data = await response.json();
+        const matches = (data.results || []).map(item => ({
+            name: item.food_name,
+            food_name: item.food_name,
+            calories: item.calories,
+            protein: item.protein,
+            carbs: item.carbs,
+            fats: item.fats,
+        }));
+        renderFoodSearchResults(matches, normalized);
+    } catch (error) {
+        console.error(error);
+        status.textContent = 'Search failed. Please try again.';
+    }
 }
 
 function selectFoodDatabaseItem(food) {
@@ -197,15 +217,11 @@ function formatRecordRow(key, record) {
     tr.dataset.recordKey = key;
 
     const calories = Number(record.calories) || 0;
-    const weight = record.weight_grams != null ? record.weight_grams : '—';
-    const amount = record.amount || '—';
     const protein = record.protein_estimated != null ? record.protein_estimated : '—';
 
     tr.innerHTML = `
         <td>${escapeText(record.name)}</td>
         <td>${calories} kcal</td>
-        <td>${escapeText(amount)}</td>
-        <td>${escapeText(weight)}</td>
         <td>${escapeText(protein)}</td>
         <td>
             <button type="button" class="small-btn" data-action="edit" data-record-key="${key}">Edit</button>
@@ -342,27 +358,22 @@ function updateTableRow(key, record) {
     const row = document.querySelector(`tr[data-record-key="${key}"]`);
     if (!row) return;
     const cells = row.querySelectorAll('td');
-    if (cells.length < 5) return;
+    if (cells.length < 4) return;
     cells[0].textContent = record.name || '';
     cells[1].textContent = `${record.calories || 0} kcal`;
-    cells[2].textContent = record.amount || '—';
-    cells[3].textContent = record.weight_grams != null ? record.weight_grams : '—';
-    cells[4].textContent = record.protein_estimated != null ? record.protein_estimated : '—';
+    cells[2].textContent = record.protein_estimated != null ? record.protein_estimated : '—';
 }
 
 function parseRowData(key) {
     const row = document.querySelector(`tr[data-record-key="${key}"]`);
     if (!row) return null;
     const cells = row.querySelectorAll('td');
-    if (cells.length < 5) return null;
+    if (cells.length < 4) return null;
     const caloriesText = (cells[1].textContent || '').replace(/kcal/i, '').trim();
-    const weightText = (cells[3].textContent || '').replace(/[^0-9]/g, '').trim();
-    const proteinText = (cells[4].textContent || '').replace(/[^0-9.]/g, '').trim();
+    const proteinText = (cells[2].textContent || '').replace(/[^0-9.]/g, '').trim();
     return {
         name: (cells[0].textContent || '').trim(),
         calories: Number.isFinite(Number(caloriesText)) ? Number(caloriesText) : '',
-        amount: (cells[2].textContent || '').trim() === '—' ? '' : (cells[2].textContent || '').trim(),
-        weight_grams: Number.isFinite(Number(weightText)) ? Number(weightText) : '',
         protein_estimated: Number.isFinite(Number(proteinText)) ? Number(proteinText) : '',
     };
 }
@@ -401,8 +412,6 @@ function loadRecordForEdit(key) {
     if (!form) return;
     form.name.value = record.name || '';
     form.calories.value = record.calories != null ? record.calories : '';
-    form.amount.value = record.amount || '';
-    form.weight_grams.value = record.weight_grams != null ? record.weight_grams : '';
     form.protein.value = record.protein != null ? record.protein : record.protein_estimated || '';
     form.carbs.value = record.carbs != null ? record.carbs : '';
     form.fats.value = record.fats != null ? record.fats : '';
@@ -593,8 +602,6 @@ async function saveFirebaseRecord(event) {
 
     const name = String(form.name.value || '').trim();
     const calories = parseCalories(form.calories.value);
-    const amount = String(form.amount.value || '').trim();
-    const weightGrams = parsePositiveInt(form.weight_grams.value);
     const protein = parseFloat(form.protein.value) || 0;
     const carbs = parseFloat(form.carbs.value) || 0;
     const fats = parseFloat(form.fats.value) || 0;
@@ -612,19 +619,13 @@ async function saveFirebaseRecord(event) {
         showFirebaseMessage('Calories cannot be negative.', true);
         return;
     }
-    if (weightGrams !== null && weightGrams < 0) {
-        showFirebaseMessage('Weight must be zero or a positive integer.', true);
-        return;
-    }
 
-    const estimatedProtein = computeProteinEstimate(name, calories, weightGrams);
+    const estimatedProtein = computeProteinEstimate(name, calories, null);
     const timestamp = new Date().toISOString();
 
     const payload = {
         name,
         calories,
-        amount: amount || '',
-        weight_grams: weightGrams,
         protein_estimated: protein || estimatedProtein,
         protein: protein || estimatedProtein,
         carbs,
@@ -638,8 +639,6 @@ async function saveFirebaseRecord(event) {
     const serverData = {
         name,
         calories,
-        amount: amount || '',
-        weight_grams: weightGrams,
     };
 
     try {
@@ -738,39 +737,34 @@ function attachFormListeners() {
     const searchInput = document.getElementById('foodSearchInput');
     if (form) {
         form.addEventListener('submit', saveFirebaseRecord);
-        form.calories.addEventListener('input', () => {
+        const updateProteinPreview = () => {
             const calories = parseCalories(form.calories.value);
-            const weight = parsePositiveInt(form.weight_grams.value);
-            const protein = computeProteinEstimate(form.name.value, calories, weight);
+            const protein = computeProteinEstimate(form.name.value, calories, null);
             const preview = document.getElementById('protein-preview');
             if (preview) {
                 preview.textContent = protein != null ? `Estimated protein: ${protein} g` : '';
             }
-        });
-        form.weight_grams.addEventListener('input', () => {
-            const calories = parseCalories(form.calories.value);
-            const weight = parsePositiveInt(form.weight_grams.value);
-            const protein = computeProteinEstimate(form.name.value, calories, weight);
-            const preview = document.getElementById('protein-preview');
-            if (preview) {
-                preview.textContent = protein != null ? `Estimated protein: ${protein} g` : '';
-            }
-        });
-        form.name.addEventListener('input', () => {
-            const calories = parseCalories(form.calories.value);
-            const weight = parsePositiveInt(form.weight_grams.value);
-            const protein = computeProteinEstimate(form.name.value, calories, weight);
-            const preview = document.getElementById('protein-preview');
-            if (preview) {
-                preview.textContent = protein != null ? `Estimated protein: ${protein} g` : '';
-            }
-        });
+        };
+        form.calories.addEventListener('input', updateProteinPreview);
+        form.name.addEventListener('input', updateProteinPreview);
     }
     if (searchInput) {
         searchInput.addEventListener('input', debounce(function () {
             filterFoodSearch(searchInput.value);
         }, 180));
     }
+}
+
+function initRecordsToggle() {
+    const toggleButton = document.getElementById('toggleRecordsButton');
+    const recordsPanel = document.getElementById('recordsPanel');
+    if (!toggleButton || !recordsPanel) return;
+
+    toggleButton.addEventListener('click', () => {
+        const isVisible = recordsPanel.style.display === 'block';
+        recordsPanel.style.display = isVisible ? 'none' : 'block';
+        toggleButton.textContent = isVisible ? 'Show records' : 'Hide records';
+    });
 }
 
 function initFirebaseLivePage() {
@@ -801,4 +795,5 @@ function initFirebaseDashboardPage() {
 document.addEventListener('DOMContentLoaded', function () {
     initFirebaseLivePage();
     initFirebaseDashboardPage();
+    initRecordsToggle();
 });

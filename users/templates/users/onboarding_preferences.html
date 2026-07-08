@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preferences | FITMAX</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 32%),
+                        radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.14), transparent 30%),
+                        linear-gradient(180deg, #050816 0%, #07111f 100%);
+            color: #f8fafc;
+        }
+        .page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 36px 24px;
+        }
+        .card {
+            width: 100%;
+            max-width: 980px;
+            border-radius: 32px;
+            padding: 44px;
+            background: rgba(7, 12, 27, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 34px;
+        }
+        .close-button {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.03);
+            color: #94a3b8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .close-button:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .progress-shell {
+            flex: 1;
+            min-width: 0;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+        .progress-meta span:first-child {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.12);
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(135deg, #34d399, #38bdf8);
+        }
+        .heading {
+            margin: 0 0 10px 0;
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.05;
+        }
+        .subheading {
+            margin: 0 0 34px 0;
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 720px;
+        }
+        form {
+            display: grid;
+            gap: 28px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .field-label {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-option {
+            padding: 12px 20px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .btn-option:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            color: #38bdf8;
+        }
+        .btn-option.selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+        }
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
+            gap: 12px;
+        }
+        .action-area {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+        .action-area button {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-back {
+            background: rgba(148, 163, 184, 0.12);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            min-width: 140px;
+        }
+        .btn-back:hover {
+            background: rgba(148, 163, 184, 0.18);
+            color: #f8fafc;
+        }
+        .btn-continue {
+            background: linear-gradient(135deg, #16a34a, #38bdf8);
+            color: #ffffff;
+            box-shadow: 0 18px 40px rgba(16, 185, 129, 0.22);
+            flex: 1;
+            max-width: 420px;
+        }
+        .btn-continue:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 22px 46px rgba(16, 185, 129, 0.28);
+        }
+        .message {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .hidden-select,
+        select[name="workout_location"],
+        select[name="workout_days"] {
+            display: none !important;
+        }
+        @media (max-width: 860px) {
+            .card { padding: 32px; }
+            .top-row { flex-direction: column; align-items: stretch; }
+            .week-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .page { padding: 28px 16px; }
+            .card { padding: 28px 20px; border-radius: 28px; }
+            .heading { font-size: 1.95rem; }
+            .subheading { font-size: 0.96rem; }
+            .action-area { flex-direction: column; }
+            .btn-back { min-width: auto; }
+            .week-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <section class="page">
+        <div class="card">
+            <div class="top-row">
+                <button type="button" class="close-button" onclick="window.history.back()">×</button>
+                <div class="step-badge">Step 3 of 4</div>
+                <div class="progress-shell">
+                    <div class="progress-meta">
+                        <span>Preferences</span>
+                        <span>3/4</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="heading">Workout Preferences</h1>
+            <p class="subheading">Choose where and when you'll train so we can tailor the next steps for your schedule.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="field-group">
+                    <label class="field-label">Workout Location</label>
+                    <div class="button-group">
+                        {% for value, label in form.workout_location.field.choices %}
+                            <button type="button" class="btn-option" data-field="workout_location" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                    {{ form.workout_location }}
+                    {% if form.workout_location.errors %}
+                        <div class="message">{{ form.workout_location.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Workout Days</label>
+                    <div class="week-grid">
+                        {% for value, label in form.workout_days.field.choices %}
+                            <button type="button" class="btn-option" data-field="workout_days" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                    {{ form.workout_days }}
+                    {% if form.workout_days.errors %}
+                        <div class="message">{{ form.workout_days.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="action-area">
+                    <button type="button" class="btn-back" onclick="window.history.back()">Back</button>
+                    <button type="submit" class="btn-continue">Continue →</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fieldMap = {
+                workout_location: document.querySelector('select[name="workout_location"]'),
+                workout_days: document.querySelector('select[name="workout_days"]'),
+            };
+
+            const selectedValues = {
+                workout_location: fieldMap.workout_location ? fieldMap.workout_location.value : '',
+                workout_days: fieldMap.workout_days ? Array.from(fieldMap.workout_days.selectedOptions).map(opt => opt.value) : [],
+            };
+
+            const updateButtonGroup = (field, value, allowMultiple = false) => {
+                const buttons = document.querySelectorAll(`button[data-field="${field}"]`);
+                buttons.forEach(button => {
+                    if (allowMultiple) {
+                        if (selectedValues[field].includes(button.dataset.value)) {
+                            button.classList.add('selected');
+                        } else {
+                            button.classList.remove('selected');
+                        }
+                    } else {
+                        button.classList.toggle('selected', button.dataset.value === value);
+                    }
+                });
+            };
+
+            if (fieldMap.workout_location && selectedValues.workout_location) {
+                updateButtonGroup('workout_location', selectedValues.workout_location);
+            }
+            if (fieldMap.workout_days && selectedValues.workout_days.length) {
+                selectedValues.workout_days.forEach(day => updateButtonGroup('workout_days', day, true));
+            }
+
+            document.querySelectorAll('button[data-field]').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const field = button.dataset.field;
+                    const value = button.dataset.value;
+                    const select = fieldMap[field];
+                    if (!select) return;
+
+                    if (field === 'workout_days') {
+                        const index = selectedValues.workout_days.indexOf(value);
+                        if (index >= 0) {
+                            selectedValues.workout_days.splice(index, 1);
+                        } else {
+                            selectedValues.workout_days.push(value);
+                        }
+                        Array.from(select.options).forEach(option => {
+                            option.selected = selectedValues.workout_days.includes(option.value);
+                        });
+                        updateButtonGroup(field, value, true);
+                    } else {
+                        selectedValues[field] = value;
+                        select.value = value;
+                        updateButtonGroup(field, value);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

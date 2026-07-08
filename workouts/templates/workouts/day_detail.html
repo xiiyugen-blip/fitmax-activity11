@@ -22,9 +22,10 @@
   <ul style="list-style:none;padding:0;display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;">
     {% for ex in exercises %}
       <li class="exercise-card" style="background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:10px;display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,0.03)">
-        <div style="width:110px;height:80px;flex-shrink:0;border-radius:8px;overflow:hidden;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--muted)">
+        <div style="width:110px;height:80px;flex-shrink:0;border-radius:8px;overflow:hidden;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer"
+          {% if ex.media_url %}onclick="openVideo('{{ ex.media_url }}', '{{ ex.exercise_name }}')"{% endif %}>
           {% if ex.media_url %}
-            <img src="{{ ex.media_url }}" alt="{{ ex.exercise_name }}" style="width:100%;height:100%;object-fit:cover;"/>
+            <div style="font-size:28px">▶️</div>
           {% else %}
             <div style="font-size:12px">No Image</div>
           {% endif %}
@@ -100,7 +101,6 @@ document.querySelectorAll('.mark-btn').forEach(btn => {
   });
 });
 
-// guest fallback: localStorage
 document.querySelectorAll('.mark-btn-guest').forEach(btn => {
   btn.addEventListener('click', () => {
     const exId = btn.dataset.exId;
@@ -133,7 +133,33 @@ document.querySelectorAll('.mark-btn-guest').forEach(btn => {
   </div>
 </div>
 
+<!-- VIDEO MODAL -->
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(7,11,20,0.85);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:24px;z-index:9999">
+  <div style="background:#0f172a;border-radius:22px;padding:24px;max-width:720px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 id="videoTitle" style="margin:0;color:#fff"></h3>
+      <button onclick="closeVideo()" style="background:transparent;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;padding:8px 14px;border-radius:10px;cursor:pointer">✕ Close</button>
+    </div>
+    <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;">
+      <iframe id="videoFrame" src="" frameborder="0" allowfullscreen
+        style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:12px;"></iframe>
+    </div>
+  </div>
+</div>
+
 <script>
+function openVideo(url, title) {
+  const videoId = url.split('v=')[1]?.split('&')[0];
+  if (!videoId) return;
+  document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+  document.getElementById('videoTitle').textContent = title;
+  document.getElementById('videoModal').style.display = 'flex';
+}
+function closeVideo() {
+  document.getElementById('videoModal').style.display = 'none';
+  document.getElementById('videoFrame').src = '';
+}
+
 const markDayDone = document.getElementById('markDayDone');
 const confirmModal = document.getElementById('confirmModal');
 const successModal = document.getElementById('successModal');
@@ -150,9 +176,7 @@ const quoteOptions = [
 ];
 
 markDayDone?.addEventListener('click', () => {
-  if ({{ day_completed|yesno:'true,false' }}) {
-    return;
-  }
+  if ({{ day_completed|yesno:'true,false' }}) return;
   confirmModal.style.display = 'flex';
 });
 
@@ -170,14 +194,12 @@ confirmDone?.addEventListener('click', async () => {
   const fd = new FormData();
   fd.append('goal', '{{ goal }}');
   fd.append('day', '{{ day }}');
-
   const res = await fetch('{% url "workouts:complete_day" %}', {
     method: 'POST',
     credentials: 'same-origin',
     headers: {'X-CSRFToken': csrftoken},
     body: fd,
   });
-
   confirmModal.style.display = 'none';
   if (!res.ok) {
     const data = await res.json();
